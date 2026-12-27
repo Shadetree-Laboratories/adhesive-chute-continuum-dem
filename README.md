@@ -1,5 +1,7 @@
 # Adhesive Transfer Chute Continuum Theory & Blind 3D DEM Validation
 
+**Shadetree Laboratories** — *Independent, AI-assisted engineering studies with strict verification gates and zero lab budget.*
+
 An outsider-directed, AI-enabled bulk-solids research study — built with **zero prior background in bulk-solids engineering** — testing how far these workflows can go when held to strict verification gates: exact symbolic verification (`SymPy`), dual numerical ODE cross-checks (`SciPy DOP853`/`Radau`), adversarial clean-session red-teaming, full-text prior-art auditing (`282` OpenAlex works + complete theses/papers), and strictly blind 3D particle simulation (`LAMMPS GRANULAR` JKR) across two chute curvatures ($`R = 0.50\text{ m}`$ and $`R = 1.50\text{ m}`$).
 
 ---
@@ -144,4 +146,15 @@ This repository uses a **dual license** separating executable code from written 
 ### How to Cite
 Use GitHub's **"Cite this repository"** button in the right sidebar (powered by [`CITATION.cff`](CITATION.cff)) to copy formatted APA or BibTeX citations, or cite as:
 
-> Beam, C. (2026). *Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation*. GitHub: https://github.com/cbeam1998/adhesive-chute-continuum-dem
+> Beam, C. (2026). *Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation*. Shadetree Laboratories. GitHub: https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem
+
+```bibtex
+@misc{beam2026adhesivechute,
+  author       = {Beam, Cason},
+  title        = {Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation},
+  year         = {2026},
+  publisher    = {Shadetree Laboratories},
+  howpublished = {\url{https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem}},
+  url          = {https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem}
+}
+```

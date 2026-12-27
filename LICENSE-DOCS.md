@@ -26,7 +26,7 @@ These documentation, figure, and data artifacts are licensed under the **Creativ
 - **Adapt** — remix, transform, and build upon the material for any purpose, even commercially.
 
 ### Under the following terms:
-- **Attribution** — You must give appropriate credit to **Cason Beam (2026)**, provide a link to the license (`https://creativecommons.org/licenses/by/4.0/`) and to this repository (`https://github.com/cbeam1998/adhesive-chute-continuum-dem`), and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
+- **Attribution** — You must give appropriate credit to **Cason Beam (2026)**, provide a link to the license (`https://creativecommons.org/licenses/by/4.0/`) and to this repository (`https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem`), and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
 - **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
 
 ### Notices
@@ -39,4 +39,4 @@ These documentation, figure, and data artifacts are licensed under the **Creativ
 
 Please cite this repository using the metadata in [`CITATION.cff`](CITATION.cff) (or via GitHub's **"Cite this repository"** button):
 
-> Beam, C. (2026). *Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation*. GitHub repository: https://github.com/cbeam1998/adhesive-chute-continuum-dem
+> Beam, C. (2026). *Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation*. Shadetree Laboratories. GitHub repository: https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem

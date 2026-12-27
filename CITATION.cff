@@ -5,8 +5,9 @@ type: software
 authors:
   - family-names: "Beam"
     given-names: "Cason"
+    affiliation: "Shadetree Laboratories"
 date-released: 2026-12-26
-repository-code: "https://github.com/cbeam1998/adhesive-chute-continuum-dem"
+repository-code: "https://github.com/Shadetree-Laboratories/adhesive-chute-continuum-dem"
 license:
   - MIT
   - CC-BY-4.0
