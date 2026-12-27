@@ -65,11 +65,20 @@ In Path 3, rapid extensional unloading along convex arcs caused all runs to dila
 Fitted **strictly to cohesionless `Run0_Baseline`** (`R = 0.50 m`, attached arc $56.75^\circ \to 40.25^\circ$, $N = 12$ bins; **100% blind to `Run 3A`, `Run 3B`, `Run 3C`, and all `R = 1.50 m` runs**), defining normalized stress unloading $u = \mathrm{clip}\!\left(1 - \sigma_{w,b}/\sigma_{\text{ref}},\, 0,\, 1\right)$ with $\sigma_{\text{ref}} = \rho_0 h_0 g \cos\theta_0 + \dots = \sigma_{w,b}(60^\circ)$:
 
 1. **Primary v3 Power-Law Unloading Closure:**
-   $$\rho(\sigma_{w,b}) = \frac{\rho_0}{1 + a_\sigma\, u^{p}}, \qquad a_\sigma = 0.31005,\quad p = 1.36748$$
+
+   $$
+   \rho(\sigma_{w,b}) = \frac{\rho_0}{1 + a_\sigma\, u^{p}}, \qquad a_\sigma = 0.31005,\quad p = 1.36748
+   $$
+
    - `Run0_Baseline` Fit: **RMSE = `4.98 kg/m³`**, **$R^2 = 0.99869$**, max unloading dilation at $\sigma_{w,b} = 0$: `-23.67%`.
+
 2. **Secondary v3 Inertial-Unloading Closure (ablation check):**
-   $$\rho(\sigma_{w,b}, I_{\text{ext}}) = \frac{\rho_0}{1 + a_I\, I_{\text{ext}} + a_\sigma\, u}, \qquad a_I = 0.58425,\quad a_\sigma = 0.18795$$
-   - `Run0_Baseline` Fit: RMSE = `28.95 kg/m³`, $R^2 = 0.95566$ (where $I_{\text{ext}} = |\partial v/\partial s|\, d_{50} / \sqrt{\max(\sigma_{w,b}, \sigma_{\text{floor}})/\rho_p}$).
+
+   $$
+   \rho(\sigma_{w,b}, I_{\text{ext}}) = \frac{\rho_0}{1 + a_I\, I_{\text{ext}} + a_\sigma\, u}, \qquad a_I = 0.58425,\quad a_\sigma = 0.18795
+   $$
+
+   - `Run0_Baseline` Fit: RMSE = `28.95 kg/m³`, $R^2 = 0.95566$ (where $I_{\text{ext}} = \lvert\partial v/\partial s\rvert\, d_{50} / \sqrt{\max(\sigma_{w,b}, \sigma_{\text{floor}})/\rho_p}$).
 
 **Blind Evaluation on Existing `R = 0.50 m` Data (Zero Refitting):**
 
@@ -124,7 +133,7 @@ Implemented in `step3_r150_dem_suite.py` using the **exact frozen micro-paramete
 
 - **Geometry:** Convex circular arc $R = 1.50\text{ m}$ ($h_0/R = 0.030$, arc span $\theta: 60^\circ \to 12^\circ$, arc length $1.257\text{ m}$), periodic lateral width $W_{\text{per}} = 32\text{ mm} = 8.0\,d_{\max} = 8.2\,d_{90}$.
 - **Exact Dimensionless Match:** Entry velocity $v_0 = 1.20 \sqrt{3} = 2.0785\text{ m/s}$ preserves $Fr_{R,0} = v_0^2/(Rg) = 0.29358$, $Ad_0$, and $Ad_{\sigma,0}$ to **100% machine identity** with Path 3 (`R = 0.50 m`, $v_0 = 1.20\text{ m/s}$).
-- **Scraped Periodic Tile (`step3_chutes_R150\_tiles\unit_tile_per32.npz`):** `2,911` spheres per `80 mm` tile ($\rho_{\text{tile}} = 2083.6\text{ kg/m}^3$, differing by just `-0.20%` from Path 3's `40 mm` tile `2087.7 kg/m³` due to random packing realization, with negligible effect on $Ad_0$ and $Fr_{R,0}$), tiled $20\times$ into a `1.60 m` ribbon (`58,220` spheres, feed duration $0.770\text{ s}$, simulation `48,000` steps $= 0.768\text{ s}$ at $\Delta t = 1.6 \times 10^{-5}\text{ s}$).
+- **Scraped Periodic Tile (`step3_chutes_R150/_tiles/unit_tile_per32.npz`):** `2,911` spheres per `80 mm` tile ($\rho_{\text{tile}} = 2083.6\text{ kg/m}^3$, differing by just `-0.20%` from Path 3's `40 mm` tile `2087.7 kg/m³` due to random packing realization, with negligible effect on $Ad_0$ and $Fr_{R,0}$), tiled $20\times$ into a `1.60 m` ribbon (`58,220` spheres, feed duration $0.770\text{ s}$, simulation `48,000` steps $= 0.768\text{ s}$ at $\Delta t = 1.6 \times 10^{-5}\text{ s}$).
 - **Exact Frozen-Belt Optimization & Runtime Gate (`<= 20 min/run`):** Particles inside the rigid upstream feed conveyor ($s < -50\text{ mm}$, $>12.5\,d_{\max}$ upstream of entry, held rigidly by `fix setforce 0 0 0`) were tagged `atom type 2` with `neigh_modify exclude type 2 2` and woken to active `type 1` every `600` steps (`19.95 mm` belt advance $< 50\text{ mm}$ buffer). Direct A/B verification against unoptimized `Bench_3A_R150` confirmed **7-significant-digit identity** of all chute observables (`c_ke`, `c_ncon`, `c_ntens`), while accelerating benchmark throughput $5.6\times$ and projecting `13.57 min/run` (`<= 20 min` gate PASSED).
 
 | Production Run (`R = 1.50 m`) | Spheres | Timesteps ($t_{\text{end}}$) | Wall-Clock Time | Dangerous Builds | Steady Window (`28` Snapshots) | Mass Flux $q_m$ [kg/(m·s)] (`CV`) |
@@ -220,9 +229,9 @@ All scripts, frozen predictions, LAMMPS input decks, trajectories, metrics, and 
   - `step3b_blind_v3_predictions.csv`, `step3b_blind_v3_summary.json` *(frozen before LAMMPS)*
 - **Step 3 (`R = 1.50 m` 3D DEM Suite — Zero Re-Calibration):**
   - `step3_r150_dem_suite.py`
-  - `step3_chutes_R150\_tiles\unit_tile_per32.npz`
-  - `step3_chutes_R150\benchmark_r150_summary.json`, `step3_chutes_R150\production_r150_meta.json`
-  - `step3_chutes_R150\Run0_R150\`, `Run3A_R150\`, `Run3B_R150\` *(each containing `in.Run*`, `ribbon_Run*.data`, `log.Run*`, `dump_Run*.lammpstrj`)*
+  - `step3_chutes_R150/_tiles/unit_tile_per32.npz`
+  - `step3_chutes_R150/benchmark_r150_summary.json`, `step3_chutes_R150/production_r150_meta.json`
+  - `step3_chutes_R150/Run0_R150/`, `Run3A_R150/`, `Run3B_R150/` *(each containing `in.Run*`, `ribbon_Run*.data`, `log.Run*`, `dump_Run*.lammpstrj`)*
 - **Step 4 (Analysis, Figures & Final Report):**
   - `step4_analyze_r150.py`, `step4_r150_unified_metrics.json`, `step4_r150_profiles.csv`
   - `step4_generate_figures.py`

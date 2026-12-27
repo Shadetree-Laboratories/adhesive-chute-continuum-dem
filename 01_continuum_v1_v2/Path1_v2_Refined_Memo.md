@@ -52,9 +52,22 @@ Digitized directly from `Thesis Carr 2019.pdf` Ch. 2 & Ch. 3 (Tables 2.4–2.8, 
 ## 2. Clean v2 Continuum Governing Equations (Patches 1–3 & 5)
 
 With exact mass continuity $h(s) = Q_m/(\rho B v(s))$, hydraulic radius $R_H = Bh/(B+2h)$, and **standardized unsigned curvature Froude number** (Patch 3):
-$$\mathrm{Fr}_R \equiv \frac{v^2}{R g} \ge 0,$$
+
+$$
+\mathrm{Fr}_R \equiv \frac{v^2}{R g} \ge 0,
+$$
+
 the dimensionless hydrostatic bottom normal stress $\tilde{\sigma}_{w,b} \equiv \sigma_{w,b,\mathrm{hydro}}/(\rho g h)$ takes explicit geometry signs:
-$$\tilde{\sigma}_{w,b} = \begin{cases} \cos\alpha & \text{Straight chute (slope }\alpha\text{ from horizontal)}, \\ \sin\theta + \mathrm{Fr}_R & \text{Concave curved chute }(ds = +R\,d\theta), \\ \sin\theta - \mathrm{Fr}_R & \text{Convex curved chute }(ds = -R\,d\theta), \\ \mathrm{Fr}_R - \sin\theta & \text{Inverted curved hood }(ds = -R\,d\theta). \end{cases}$$
+
+$$
+\tilde{\sigma}_{w,b} = \begin{cases}
+\cos\alpha & \text{Straight chute (slope }\alpha\text{ from horizontal)}, \\
+\sin\theta + \mathrm{Fr}_R & \text{Concave curved chute }(ds = +R\,d\theta), \\
+\sin\theta - \mathrm{Fr}_R & \text{Convex curved chute }(ds = -R\,d\theta), \\
+\mathrm{Fr}_R - \sin\theta & \text{Inverted curved hood }(ds = -R\,d\theta).
+\end{cases}
+$$
+
 The governing momentum ODE is uniformly $v\frac{dv}{ds} = g_t - a_{\mathrm{drag}}(h, \sigma_{w,b})$ with $g_t = g\sin\alpha$ (straight) or $g\cos\theta$ (curved), where $a_{\mathrm{drag}} = (\tau_{b,\mathrm{eff}} B + F_{\mathrm{side,eff}})/(\rho B h)$ incorporates all five patches:
 
 ### 2.1 Patch 1 — Plasticity-Consistent Scott Capping & True IYL Separation
@@ -64,15 +77,28 @@ The governing momentum ODE is uniformly $v\frac{dv}{ds} = g_t - a_{\mathrm{drag}
   - If $\tau_{\mathrm{int}} \le \tau_w$ across $[0, \sigma_{s,\max}]$ ($z_{\mathrm{crit}}/h = 1$): $F_{\mathrm{side}} = 2h(c + \frac{1}{2}\mu_i\sigma_{s,\max})$.
   - If $\tau_w \le \tau_{\mathrm{int}}$ across $[0, \sigma_{s,\max}]$ ($z_{\mathrm{crit}}/h = 0$): $F_{\mathrm{side}} = 2h(\tau_{\mathrm{ad}} + \frac{1}{2}\mu\sigma_{s,\max})$.
   - **Standard Scott Crossover** ($\tau_{\mathrm{ad}} > c,\; \mu_i > \mu,\; 0 < \sigma_{\mathrm{crit}} = \frac{\tau_{\mathrm{ad}}-c}{\mu_i-\mu} < \sigma_{s,\max}$), with $z_{\mathrm{crit}} = h\,\sigma_{\mathrm{crit}}/\sigma_{s,\max} \in (0, h)$: internal shear on $[0, z_{\mathrm{crit}}]$ and wall slip on $[z_{\mathrm{crit}}, h]$ simplifies identically (SymPy residual $= 0$) to the **Scott side-wall relief identity**:
-    $$F_{\mathrm{side,eff}} = 2h\!\left(\tau_{\mathrm{ad}} + \frac{1}{2}\mu\sigma_{s,\max}\right) - (\tau_{\mathrm{ad}} - c)\,z_{\mathrm{crit}}.$$
+
+    $$
+    F_{\mathrm{side,eff}} = 2h\!\left(\tau_{\mathrm{ad}} + \frac{1}{2}\mu\sigma_{s,\max}\right) - (\tau_{\mathrm{ad}} - c)\,z_{\mathrm{crit}}.
+    $$
+
   - Reverse crossover ($\tau_{\mathrm{ad}} < c,\; \mu > \mu_i$) is integrated symmetrically in `compute_local_shear_v2`.
 
 ### 2.2 Patch 2 — $C^1$-Smooth Warren-Spring Tensile WYL, Delamination Cap & Tensile Side-Wall Bounds
 - **Tensile Clinging Zone ($-\sigma_{\mathrm{lo,eff}} \le \sigma_{w,b} < 0$):**
-  $$\tau_w(\sigma_{w,b}) = \tau_{\mathrm{ad}}\!\left(1 + \frac{\sigma_{w,b}}{\sigma_o}\right)^{1/n}, \qquad \tau_{\mathrm{int}}(\sigma_{w,b}) = c\!\left(1 + \frac{\sigma_{w,b}}{\sigma_{t,\mathrm{int}}}\right)^{1/n_i}, \qquad \tau_{b,\mathrm{eff}} = \min(\tau_w, \tau_{\mathrm{int}}),$$
+
+  $$
+  \tau_w(\sigma_{w,b}) = \tau_{\mathrm{ad}}\!\left(1 + \frac{\sigma_{w,b}}{\sigma_o}\right)^{1/n}, \qquad \tau_{\mathrm{int}}(\sigma_{w,b}) = c\!\left(1 + \frac{\sigma_{w,b}}{\sigma_{t,\mathrm{int}}}\right)^{1/n_i}, \qquad \tau_{b,\mathrm{eff}} = \min(\tau_w, \tau_{\mathrm{int}}),
+  $$
+
   with default $n = 2.0$ and $C^1$-continuous unmeasured pull-off $\sigma_o = \tau_{\mathrm{ad}}/(n\mu)$ (verified $\tau_w(0^-) = \tau_{\mathrm{ad}}$, $\tau_w'(0^-) = \mu$ to `0` SymPy residual) and Carr Eq. (3.8) bulk tensile strength $\sigma_{t,\mathrm{int}} = c/(n_i\mu_i)$ when unmeasured.
+
 - **Delamination-Capped Lift-Off Limit & Exact Continuity Quadratic:**
-  $$\sigma_{\mathrm{lo,eff}} \equiv \min(\sigma_o,\, \sigma_{t,\mathrm{int}}), \qquad v_{\mathrm{lo,cont}}(\theta) = \frac{\sigma_{\mathrm{lo,eff}} B R}{2 Q_m} + \sqrt{\left(\frac{\sigma_{\mathrm{lo,eff}} B R}{2 Q_m}\right)^2 + R g \sin\theta},$$
+
+  $$
+  \sigma_{\mathrm{lo,eff}} \equiv \min(\sigma_o,\, \sigma_{t,\mathrm{int}}), \qquad v_{\mathrm{lo,cont}}(\theta) = \frac{\sigma_{\mathrm{lo,eff}} B R}{2 Q_m} + \sqrt{\left(\frac{\sigma_{\mathrm{lo,eff}} B R}{2 Q_m}\right)^2 + R g \sin\theta},
+  $$
+
   satisfying $\rho h(g\sin\theta - v^2/R) + \sigma_{\mathrm{lo,eff}} = 0$ identically (SymPy residual $= 0$; ODE event match $\le 4.44 \times 10^{-16}\text{ m/s}$).
 - **Tensile-Zone Side-Wall Drag:** Strictly bounded to $F_{\mathrm{side,tens}} \in [0,\; 2\min(\tau_{\mathrm{ad}}, c)\,h]$ (`scott_cap` conservative upper bound vs. `zero` detached lower bound; shifts lift-off by $\le 0.15^\circ$ on Cases 3A/3B).
 
@@ -124,7 +150,7 @@ All benchmarks run at $B = 0.50\text{ m}, h_0 = 50\text{ mm}, v_0 = 2.0\text{ m/
 | Verification / Audit Item | Method & Metric | v2 Result | Status |
 | :--- | :--- | :--- | :---: |
 | **Symbolic analytical limits (9 equations)** | `SymPy` residuals: concave/convex/hood const-$h$, straight implicit $s(v)$, Patch 1 side-wall Scott relief identity, Patch 2 WS $C^1$ value & slope, Patch 2 delamination lift-off quadratic, Patch 5 Janssen $\lambda_J \to 0$ limit | **All `0` exactly** (`convex mu->0` $= v_0^2 + 2gR(1-\sin\theta)$) | **PASS** |
-| **Independent ODE cross-check** | `DOP853` vs. `Radau` across Straight, Concave, Case 3A, Case 3B | `max |dv| = 8.28e-10 m/s`; `max |dtheta_lo| = 1.61e-09 deg`; lift-off quadratic error $\le 4.44 \times 10^{-16}\text{ m/s}$ | **PASS** |
+| **Independent ODE cross-check** | `DOP853` vs. `Radau` across Straight, Concave, Case 3A, Case 3B | $\max\lvert\Delta v\rvert = 8.28 \times 10^{-10}\text{ m/s}$; $\max\lvert\Delta\theta_{\mathrm{lo}}\rvert = 1.61 \times 10^{-9}\text{ deg}$; lift-off quadratic error $\le 4.44 \times 10^{-16}\text{ m/s}$ | **PASS** |
 | **F1 — Data provenance** | Measured multi-stress primary suite (10 datasets incl. Carr 2019); Schulze Fig. 8.5 demoted to `f_ad in [0.25, 0.45]` band; UHMW 1% removed | Zero undisclosed interpolations; empirical provenance enforced | **CLOSED** |
 | **F2 — Post-Scott & EYL/IYL separation** | `max(tau_b - tau_int)` across all compressive trajectories + unit test on `validate_internal_locus(EYL, c>0)` | `max violation = 0.00e+00 Pa`; EYL guard raises `ValueError` | **CLOSED** |
 | **F3 — Unsigned `Fr_R` & `fig3_v2` Panel b** | Automated grid audit of `fig3_v2` Panel b (`220 x 220` grid) | `0` misclassified flowing cells (`0.0%`); `0` false un-plugging rows | **CLOSED** |

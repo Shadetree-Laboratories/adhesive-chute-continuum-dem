@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, methodology, or findings in your work, please cite this repository."
+title: "Adhesive Transfer Chute Continuum Theory and Blind 3D DEM Validation"
+type: software
+authors:
+  - family-names: "Beam"
+    given-names: "Cason"
+date-released: 2026-12-26
+repository-code: "https://github.com/cbeam1998/adhesive-chute-continuum-dem"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - bulk-solids
+  - granular-mechanics
+  - dem
+  - lammps
+  - transfer-chutes
+  - continuum-mechanics
+  - scientific-computing

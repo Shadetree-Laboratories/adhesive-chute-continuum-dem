@@ -30,20 +30,34 @@
 With $\theta$ measured from the downward vertical and constant equivalent friction $\mu_E = \mu(1 + K_v h/B)$:
 
 - **Concave Curved Chute** ($ds = +R\,d\theta$, $a_n = g\sin\theta + v^2/R$, Eqs. 10–14):
-  $$\frac{dv}{d\theta} + \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta), \qquad v^2(\theta) = \frac{2gR}{4\mu_E^2+1}\left[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta\right] + K e^{-2\mu_E\theta}$$
+
+  $$
+  \frac{dv}{d\theta} + \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta), \qquad v^2(\theta) = \frac{2gR}{4\mu_E^2+1}\left[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta\right] + K e^{-2\mu_E\theta}
+  $$
+
   *Verification:* SymPy ODE & IC residuals $= 0$; `DOP853` vs. closed-form max error $= 3.12 \times 10^{-12}\text{ m/s}$.
+
 - **Inverted Curved Hood** ($ds = -R\,d\theta$, $a_n = v^2/R - g\sin\theta \ge 0$, Eqs. 15–18, 20):
-  $$-\frac{dv}{d\theta} + \mu_E v = \frac{gR}{v}(\cos\theta + \mu_E\sin\theta), \qquad v^2(\theta) = \frac{2gR}{4\mu_E^2+1}\left[(2\mu_E^2-1)\sin\theta + 3\mu_E\cos\theta\right] + K e^{2\mu_E\theta}$$
+
+  $$
+  -\frac{dv}{d\theta} + \mu_E v = \frac{gR}{v}(\cos\theta + \mu_E\sin\theta), \qquad v^2(\theta) = \frac{2gR}{4\mu_E^2+1}\left[(2\mu_E^2-1)\sin\theta + 3\mu_E\cos\theta\right] + K e^{2\mu_E\theta}
+  $$
+
   *Verification:* SymPy ODE & IC residuals $= 0$; `DOP853` vs. Eq. (18) max error $= 4.71 \times 10^{-11}\text{ m/s}$.
+
 - **Convex Curved Chute** ($ds = -R\,d\theta$, $a_n = g\sin\theta - v^2/R \ge 0$, **corrected Eq. 21**):
-  $$-\frac{dv}{d\theta} - \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta), \qquad v^2(\theta) = -\frac{2gR}{4\mu_E^2+1}\left[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta\right] + K e^{-2\mu_E\theta}$$
+
+  $$
+  -\frac{dv}{d\theta} - \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta), \qquad v^2(\theta) = -\frac{2gR}{4\mu_E^2+1}\left[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta\right] + K e^{-2\mu_E\theta}
+  $$
+
   *Verification:* SymPy ODE & IC residuals $= 0$; frictionless ($\mu_E \to 0, \theta_0 = \pi/2$) limit yields exact energy conservation $v^2(\theta) = v_0^2 + 2gR(1 - \sin\theta)$; `DOP853` vs. corrected closed-form max error $= 6.22 \times 10^{-13}\text{ m/s}$.
 
 ### 1.2 Quantitative Errata Audit Summary (`step1_errata_summary.csv`, `fig1_baseline_and_errata.png`)
 
 | Equation (Page) | Nature of Error | Exact Symbolic Deviation | Quantified Benchmark Impact |
 | :--- | :--- | :--- | :--- |
-| **Eq. (19)** (p. 10) | Sign typo `(2\mu_E^2 + 1)` instead of `(2\mu_E^2 - 1)` in $K$ for $\theta_0=\pi/2$ | $\Delta(v^2) = -\frac{4Rg}{4\mu_E^2+1}e^{-\mu_E(\pi-2\theta)}$ | At $R=2\text{ m}, \mu_E=0.5$: violates IC $v(\pi/2)=v_0$! Returns **imaginary velocity (NaN)** for all valid contact speeds $4.43 \le v_0 < 6.26\text{ m/s}$ (e.g. $v_0=5.5\text{ m/s}$ is NaN for $\theta > 72.6^\circ$). At $v_0=6.5\text{ m/s}$: $-73.3\%$ error at entry ($1.74$ vs $6.50\text{ m/s}$), $-15.8\%$ at $\theta=20^\circ$. |
+| **Eq. (19)** (p. 10) | Sign typo $(2\mu_E^2 + 1)$ instead of $(2\mu_E^2 - 1)$ in $K$ for $\theta_0=\pi/2$ | $\Delta(v^2) = -\frac{4Rg}{4\mu_E^2+1}e^{-\mu_E(\pi-2\theta)}$ | At $R=2\text{ m}, \mu_E=0.5$: violates IC $v(\pi/2)=v_0$! Returns **imaginary velocity (NaN)** for all valid contact speeds $4.43 \le v_0 < 6.26\text{ m/s}$ (e.g. $v_0=5.5\text{ m/s}$ is NaN for $\theta > 72.6^\circ$). At $v_0=6.5\text{ m/s}$: $-73.3\%$ error at entry ($1.74$ vs $6.50\text{ m/s}$), $-15.8\%$ at $\theta=20^\circ$. |
 | **Eq. (21), (23)–(25)** (pp. 11–12, **NEW**) | Governing convex ODE prints $+\frac{dv}{d\theta}$ instead of $-\frac{dv}{d\theta}$ despite $ds=-R\,d\theta$ | $\mu_E=0$ gives $v^2 = v_0^2 - 2gR(1-\sin\theta)$ (inverted gravity!) | At $R=2\text{ m}, \mu_E=0.5, v_0=2.0\text{ m/s}$: true flow decelerates briefly then accelerates downhill to lift-off at $\theta=28.9^\circ$ ($v=3.10\text{ m/s}$); Roberts Eq. (21)/(25) accelerates horizontally then **stalls going downhill** near $\theta=37.7^\circ$. |
 | **Eq. (26)** (p. 12) | Algebraic omission of factor $(1+2\mu_E^2)$ inside $K$ relative to Eq. (25) | $\Delta(v^2)_{\text{26 vs 25}} = +\frac{4\mu_E^2 Rg}{4\mu_E^2+1}e^{\mu_E(2\theta-\pi)}$ | At $R=2\text{ m}, \mu_E=0.5, v_0=2.0\text{ m/s}$: $+85.8\%$ IC error at $\theta=90^\circ$ ($3.72$ vs $2.00\text{ m/s}$) and $+71.7\%$ vs Eq. (25) at $\theta=45^\circ$. |
 | **Eq. (36)** (p. 16) | Prints vertical $v_{ey}$ instead of in-line $v_{ex}$, and $m_b$ instead of $\mu_b$ | $\frac{L_{a,\text{prnt}}}{L_{a,\text{ex}}} = \frac{v_b^2 - v_e^2\cos^2\theta_e}{v_b^2 - v_e^2\sin^2\theta_e}$ | In Roberts' Sec. 10 Bauxite case ($v_b=5, v_e=5.57\text{ m/s}, \theta_e=55^\circ, \mu_b=0.415$): printed $L_a = 1.817\text{ m}$ vs exact $0.514\text{ m}$ (**$+253.7\%$ / $3.54\times$ overprediction**). Exact only at $\theta_e=45^\circ$. |
@@ -57,15 +71,31 @@ With $\theta$ measured from the downward vertical and constant equivalent fricti
 
 ### 2.1 Consistent Bottom + Side-Wall Constitutive Law and Hydraulic-Radius Scaling
 Consider a steady incompressible bulk-solid stream (density $\rho$, chute width $B$, local stream thickness $h(s)$, mean velocity $v(s)$) satisfying **exact mass continuity**:
-$$Q_m = \rho B h(s) v(s) = \text{const} \implies h(s) = \frac{Q_m}{\rho B v(s)}, \qquad dm = \rho B h\,ds = \frac{Q_m}{v}\,ds.$$
+
+$$
+Q_m = \rho B h(s) v(s) = \text{const} \implies h(s) = \frac{Q_m}{\rho B v(s)}, \qquad dm = \rho B h\,ds = \frac{Q_m}{v}\,ds.
+$$
+
 Adopt the two-parameter adhesive wall yield locus (Schulze 2021, Sect. 3.3.2 & Fig. 7.18d; Roberts Beltcon 11, Sect. 2 & Sect. 8.5):
-$$\tau_w(\sigma_w) = \tau_{\mathrm{ad}} + \mu\sigma_w \quad (\sigma_w \ge 0), \qquad \sigma_w \ge -\sigma_o \text{ (tensile contact limit)}$$
+
+$$
+\tau_w(\sigma_w) = \tau_{\mathrm{ad}} + \mu\sigma_w \quad (\sigma_w \ge 0), \qquad \sigma_w \ge -\sigma_o \text{ (tensile contact limit)}
+$$
+
 with $\tau_{\mathrm{ad}} = \mu\sigma_o$ in the ideal capillary liquid-bridge limit (Schulze Fig. 7.18), and linear ramp $\tau_w = \max(0, \tau_{\mathrm{ad}}(1 + \sigma_w/\sigma_o))$ across the tensile clinging zone $-\sigma_o \le \sigma_w < 0$.
 
 For effective bottom normal acceleration $a_n$ (so $\sigma_{w,b} = \rho h a_n$), the side-wall normal stress varies linearly from $0$ at the free surface to $K_v \sigma_{w,b}$ at the chute floor, whereas **wall shear adhesion $\tau_{\mathrm{ad}}$ acts uniformly over the entire wetted perimeter $P_w = B + 2h$** (no $1/2$ hydrostatic factor on the two side walls!):
-$$dF_{D,b} = (\tau_{\mathrm{ad}} + \mu \rho h a_n) B\,ds, \qquad dF_{D,s} = 2\!\int_0^h (\tau_{\mathrm{ad}} + \mu K_v \rho a_n z)\,dz\,ds = (2\tau_{\mathrm{ad}} h + \mu K_v \rho h^2 a_n)\,ds.$$
+
+$$
+dF_{D,b} = (\tau_{\mathrm{ad}} + \mu \rho h a_n) B\,ds, \qquad dF_{D,s} = 2\!\int_0^h (\tau_{\mathrm{ad}} + \mu K_v \rho a_n z)\,dz\,ds = (2\tau_{\mathrm{ad}} h + \mu K_v \rho h^2 a_n)\,ds.
+$$
+
 Dividing total drag $dF_D = dF_{D,b} + dF_{D,s}$ by slice mass $dm = \rho B h\,ds$ yields the exact drag deceleration (compressive regime $a_n \ge 0$):
-$$\frac{dF_D}{dm} = \underbrace{\mu\left(1 + K_v\frac{h}{B}\right) a_n}_{\text{Roberts Coulomb drag}} + \underbrace{\frac{\tau_{\mathrm{ad}}}{\rho h} + \frac{2\tau_{\mathrm{ad}}}{\rho B}}_{\text{Wetted-perimeter adhesion } = \tau_{\mathrm{ad}}/(\rho R_H)}, \qquad R_H \equiv \frac{B h}{B + 2h}.$$
+
+$$
+\frac{dF_D}{dm} = \underbrace{\mu\left(1 + K_v\frac{h}{B}\right) a_n}_{\text{Roberts Coulomb drag}} + \underbrace{\frac{\tau_{\mathrm{ad}}}{\rho h} + \frac{2\tau_{\mathrm{ad}}}{\rho B}}_{\text{Wetted-perimeter adhesion } = \tau_{\mathrm{ad}}/(\rho R_H)}, \qquad R_H \equiv \frac{B h}{B + 2h}.
+$$
+
 Enforcing exact mass continuity $h = Q_m/(\rho B v)$ gives $C_1 \equiv K_v Q_m / (\rho B^2)$ and reveals opposite velocity scalings:
 - Side-wall Coulomb drag scales as $\propto h/B \propto 1/v$ (diverges as $v \to 0$, causing slow-entry choking);
 - Bottom-wall adhesion drag scales as $\propto 1/h \propto v$ (**linear velocity drag** $-\frac{\tau_{\mathrm{ad}} B}{Q_m}v$, capping fast-stream acceleration!);
@@ -74,29 +104,58 @@ Enforcing exact mass continuity $h = Q_m/(\rho B v)$ gives $C_1 \equiv K_v Q_m /
 ### 2.2 Governing Variable-$h$ Adhesive ODEs vs. Constant-$h$ Closed-Form Solutions
 
 1. **Straight Inclined Chute** (slope $\alpha = \pi/2 - \theta$ from horizontal, $a_n = g\cos\alpha$):
-   $$v\frac{dv}{ds} = \underbrace{g(\sin\alpha - \mu\cos\alpha) - \frac{2\tau_{\mathrm{ad}}}{\rho B}}_{A_0} - \underbrace{\frac{\tau_{\mathrm{ad}} B}{Q_m}}_{\beta_{\mathrm{ad}}} v - \underbrace{\frac{\mu K_v Q_m g\cos\alpha}{\rho B^2}}_{B_1}\frac{1}{v}.$$
+
+   $$
+   v\frac{dv}{ds} = \underbrace{g(\sin\alpha - \mu\cos\alpha) - \frac{2\tau_{\mathrm{ad}}}{\rho B}}_{A_0} - \underbrace{\frac{\tau_{\mathrm{ad}} B}{Q_m}}_{\beta_{\mathrm{ad}}} v - \underbrace{\frac{\mu K_v Q_m g\cos\alpha}{\rho B^2}}_{B_1}\frac{1}{v}.
+   $$
+
    - **Exact Implicit Analytical Solution** (for $A_0 > 0$, $A_0^2 > 4\beta_{\mathrm{ad}} B_1$, with unstable stall root $v_{\mathrm{stall}}$ and stable terminal velocity $v_\infty$ given by $v_{1,2} = \frac{A_0 \mp \sqrt{A_0^2 - 4\beta_{\mathrm{ad}} B_1}}{2\beta_{\mathrm{ad}}}$):
-     $$s(v) = -\frac{v - v_0}{\beta_{\mathrm{ad}}} + \frac{v_{\mathrm{stall}}^2}{\beta_{\mathrm{ad}}(v_\infty - v_{\mathrm{stall}})}\ln\!\left|\frac{v - v_{\mathrm{stall}}}{v_0 - v_{\mathrm{stall}}}\right| - \frac{v_\infty^2}{\beta_{\mathrm{ad}}(v_\infty - v_{\mathrm{stall}})}\ln\!\left|\frac{v_\infty - v}{v_\infty - v_0}\right|.$$
+
+     $$
+     s(v) = -\frac{v - v_0}{\beta_{\mathrm{ad}}} + \frac{v_{\mathrm{stall}}^2}{\beta_{\mathrm{ad}}(v_\infty - v_{\mathrm{stall}})}\ln\!\left\lvert\frac{v - v_{\mathrm{stall}}}{v_0 - v_{\mathrm{stall}}}\right\rvert - \frac{v_\infty^2}{\beta_{\mathrm{ad}}(v_\infty - v_{\mathrm{stall}})}\ln\!\left\lvert\frac{v_\infty - v}{v_\infty - v_0}\right\rvert.
+     $$
+
      *(Verified to $0$ SymPy residual and $1.41\times 10^{-8}\text{ m}$ against `DOP853`.)*
+
    - **$Q_m$-Invariant Saddle-Node Plugging Fold & Optimal Stream Thickness:**  
      Because $4\beta_{\mathrm{ad}} B_1 = 4\mu K_v \tau_{\mathrm{ad}} g\cos\alpha/(\rho B)$ is **strictly independent of mass flow rate $Q_m$**, steady flow exists at *any* throughput if and only if:
-     $$\sin\alpha - \mu\cos\alpha \ge 2\,\mathrm{Ad}_B + 2\sqrt{\mu K_v\,\mathrm{Ad}_B\cos\alpha}, \qquad \mathrm{Ad}_B \equiv \frac{\tau_{\mathrm{ad}}}{\rho g B},$$
+
+     $$
+     \sin\alpha - \mu\cos\alpha \ge 2\,\mathrm{Ad}_B + 2\sqrt{\mu K_v\,\mathrm{Ad}_B\cos\alpha}, \qquad \mathrm{Ad}_B \equiv \frac{\tau_{\mathrm{ad}}}{\rho g B},
+     $$
+
      attained at the drag-minimizing stream depth $h^* = \sqrt{\frac{\tau_{\mathrm{ad}} B}{\mu K_v \rho g\cos\alpha}}$. Beyond the fold ($\mathrm{Ad}_B > \mathrm{Ad}_B^*$), no steady flow exists for *any* $Q_m$ or $v_0$.
 
 2. **Concave Curved Chute** ($ds = +R\,d\theta$, $a_n = g\sin\theta + v^2/R > 0$):
-   $$\frac{dv}{d\theta} + \mu v + \left(\mu C_1 + \frac{\tau_{\mathrm{ad}} B R}{Q_m}\right) = \frac{gR}{v}\left(\cos\theta - \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) - \frac{\mu C_1 g R\sin\theta}{v^2}.$$
+
+   $$
+   \frac{dv}{d\theta} + \mu v + \left(\mu C_1 + \frac{\tau_{\mathrm{ad}} B R}{Q_m}\right) = \frac{gR}{v}\left(\cos\theta - \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) - \frac{\mu C_1 g R\sin\theta}{v^2}.
+   $$
+
    - *Constant-$h$ closed-form ($\mathrm{Ad}_{\mathrm{eff}} = \frac{\tau_{\mathrm{ad}}}{\rho g h_0}(1 + 2h_0/B)$):*  
      $v^2(\theta) = \frac{2gR}{4\mu_E^2+1}[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta] - \frac{gR}{\mu_E}\mathrm{Ad}_{\mathrm{eff}} + K e^{-2\mu_E\theta}$ (SymPy residual $= 0$).
 
 3. **Convex Curved Chute** ($ds = -R\,d\theta$, $a_n = g\sin\theta - v^2/R$):
    - *Compressive zone ($a_n \ge 0$):*
-     $$-\frac{dv}{d\theta} - \mu v + \left(\frac{\tau_{\mathrm{ad}} B R}{Q_m} - \mu C_1\right) = \frac{gR}{v}\left(\cos\theta - \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) - \frac{\mu C_1 g R\sin\theta}{v^2}.$$
+
+     $$
+     -\frac{dv}{d\theta} - \mu v + \left(\frac{\tau_{\mathrm{ad}} B R}{Q_m} - \mu C_1\right) = \frac{gR}{v}\left(\cos\theta - \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) - \frac{\mu C_1 g R\sin\theta}{v^2}.
+     $$
+
      *Constant-$h$ closed-form:* $v^2(\theta) = -\frac{2gR}{4\mu_E^2+1}[(1-2\mu_E^2)\sin\theta + 3\mu_E\cos\theta] + \frac{gR}{\mu_E}\mathrm{Ad}_{\mathrm{eff}} + K e^{-2\mu_E\theta}$ (SymPy residual $= 0$).
+
    - *Tensile-clinging zone ($-\sigma_o \le \rho h a_n < 0$):* bottom shear decreases linearly $\tau_{w,b} = \tau_{\mathrm{ad}}(1 + \sigma_{w,b}/\sigma_o)$, lateral compressive stress vanishes ($\sigma_{w,s}=0$), and **exact continuity-coupled lift-off** occurs at $\sigma_{w,b} = -\sigma_o$:
-     $$\frac{v^2}{Rg} - \frac{\sigma_o B}{Q_m g} v = \sin\theta \implies v_{\text{lift-off,cont}}(\theta) = \frac{\sigma_o B R}{2 Q_m} + \sqrt{\left(\frac{\sigma_o B R}{2 Q_m}\right)^2 + R g\sin\theta}.$$
+
+     $$
+     \frac{v^2}{Rg} - \frac{\sigma_o B}{Q_m g} v = \sin\theta \implies v_{\text{lift-off,cont}}(\theta) = \frac{\sigma_o B R}{2 Q_m} + \sqrt{\left(\frac{\sigma_o B R}{2 Q_m}\right)^2 + R g\sin\theta}.
+     $$
 
 4. **Inverted Curved Hood** ($ds = -R\,d\theta$, $a_n = v^2/R - g\sin\theta$):
-   $$-\frac{dv}{d\theta} + \mu v + \left(\mu C_1 + \frac{\tau_{\mathrm{ad}} B R}{Q_m}\right) = \frac{gR}{v}\left(\cos\theta + \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) + \frac{\mu C_1 g R\sin\theta}{v^2},$$
+
+   $$
+   -\frac{dv}{d\theta} + \mu v + \left(\mu C_1 + \frac{\tau_{\mathrm{ad}} B R}{Q_m}\right) = \frac{gR}{v}\left(\cos\theta + \mu\sin\theta - \frac{2\tau_{\mathrm{ad}}}{\rho g B}\right) + \frac{\mu C_1 g R\sin\theta}{v^2},
+   $$
+
    with constant-$h$ closed form $v^2(\theta) = \frac{2gR}{4\mu_E^2+1}[(2\mu_E^2-1)\sin\theta + 3\mu_E\cos\theta] - \frac{gR}{\mu_E}\mathrm{Ad}_{\mathrm{eff}} + K e^{2\mu_E\theta}$ (SymPy residual $= 0$) and overhead attachment down to $v=0$ whenever $\sigma_o/(\rho g h) \ge \sin\theta$ (recovering Roberts' Eq. 2 at $\theta = \pi/2$).
 
 ### 2.3 Critical Physical Check: Variable-$h$ vs. Constant-$h$ Discrepancies (`step2_continuity_vs_const_h.csv`, `fig2_continuity_vs_const_h.png`)
@@ -112,14 +171,26 @@ Enforcing exact mass continuity $h = Q_m/(\rho B v)$ gives $C_1 \equiv K_v Q_m /
 ## 3. Dimensionless Chute Numbers & 4-Regime Stability Boundaries (`fig3_stability_regime_maps.png`)
 
 Define the **Adhesion-to-Gravity Chute Number** $\mathrm{Ad}$, aspect ratio $\Lambda$, wetted-perimeter adhesion number $\mathrm{Ad}_{\mathrm{eff}}$, tensile adhesion number $\mathrm{Ad}_\sigma$, and signed curvature Froude number $\mathrm{Fr}_R$:
-$$\mathrm{Ad} \equiv \frac{\tau_{\mathrm{ad}}}{\rho g h}, \quad \Lambda \equiv \frac{h}{B}, \quad \mathrm{Ad}_{\mathrm{eff}} = \mathrm{Ad}(1 + 2\Lambda) = \frac{\tau_{\mathrm{ad}}}{\rho g R_H}, \quad \mathrm{Ad}_\sigma \equiv \frac{\sigma_o}{\rho g h} = \frac{\mathrm{Ad}}{\mu_t}, \quad \mathrm{Fr}_R = \kappa\frac{v^2}{g}.$$
+
+$$
+\mathrm{Ad} \equiv \frac{\tau_{\mathrm{ad}}}{\rho g h}, \quad \Lambda \equiv \frac{h}{B}, \quad \mathrm{Ad}_{\mathrm{eff}} = \mathrm{Ad}(1 + 2\Lambda) = \frac{\tau_{\mathrm{ad}}}{\rho g R_H}, \quad \mathrm{Ad}_\sigma \equiv \frac{\sigma_o}{\rho g h} = \frac{\mathrm{Ad}}{\mu_t}, \quad \mathrm{Fr}_R = \kappa\frac{v^2}{g}.
+$$
 
 1. **Exact Adhesive Self-Cleaning Slope (Generalizing Roberts Eq. 35):**
-   $$\alpha_{\min}(\mathrm{Ad}_{\mathrm{eff}}, \mu_E) = \arctan(\mu_E) + \arcsin\!\left(\frac{\mathrm{Ad}_{\mathrm{eff}}}{\sqrt{1 + \mu_E^2}}\right).$$
+
+   $$
+   \alpha_{\min}(\mathrm{Ad}_{\mathrm{eff}}, \mu_E) = \arctan(\mu_E) + \arcsin\!\left(\frac{\mathrm{Ad}_{\mathrm{eff}}}{\sqrt{1 + \mu_E^2}}\right).
+   $$
+
    Unconditional vertical-wall plugging occurs whenever $\mathrm{Ad}_{\mathrm{eff}} \ge 1$ (or for all $h > 0$ when $\mathrm{Ad}_B \ge 0.5$, recovering 2D slot bridging $B \le 2\tau_{\mathrm{ad}}/(\rho g)$).
+
 2. **Scott's Special Case — Internal-Shear Accretion Boundary (Roberts Figs. 3, 5, 6):**  
    Comparing the WYL ($\tau_w = \tau_{\mathrm{ad}} + \mu\sigma_w$) against the internal bulk yield locus ($\tau_{\mathrm{int}} = c + \mu_i\sigma_w$, with $\mu_i > \mu$ and $\tau_{\mathrm{ad}} > c$), internal shear replaces clean wall slip whenever $\sigma_{w,b} \le \sigma_{\mathrm{crit}} = (\tau_{\mathrm{ad}} - c)/(\mu_i - \mu)$, i.e.:
-   $$\mathrm{Ad} \ge \mathrm{Ad}_{\mathrm{Scott}}(\theta, \mathrm{Fr}_R) = \frac{(\mu_i - \mu)(\sin\theta + \mathrm{Fr}_R)}{1 - c/\tau_{\mathrm{ad}}}.$$
+
+   $$
+   \mathrm{Ad} \ge \mathrm{Ad}_{\mathrm{Scott}}(\theta, \mathrm{Fr}_R) = \frac{(\mu_i - \mu)(\sin\theta + \mathrm{Fr}_R)}{1 - c/\tau_{\mathrm{ad}}}.
+   $$
+
    - **Side-Wall Accretion Trigger:** Because $\sigma_{w,s}(z)$ vanishes linearly at the free surface $z = 0$, the top fraction $z_{\mathrm{crit}}/h = \min\!\left(1, \frac{\mathrm{Ad}(1-c/\tau_{\mathrm{ad}})}{K_v(\mu_i-\mu)(\sin\theta+\mathrm{Fr}_R)}\right)$ of **both side walls is always in Scott's Special Case whenever $\tau_{\mathrm{ad}} > c$**, explaining progressive top-down side-wall accretion in wet transfer chutes.
    - **Convex-Chute Adhesion Paradox:** On convex chutes ($\mathrm{Fr}_R = -v^2/(Rg) < 0$), reducing normal pressure $\sigma_{w,b}$ drops $\mathrm{Ad}_{\mathrm{Scott}} \to 0$, pushing wettable liners directly into **Scott's Special Case and tensile clinging** ($-\sigma_o < \sigma_{w,b} \le \sigma_{\mathrm{crit}}$) instead of clean release!
 3. **Ballistic Lift-Off Boundary (Convex):** $\mathrm{Fr}_R > \sin\theta + \mathrm{Ad}/\mu_t$ (cleanly separates Zone IV from Tensile Clinging, Scott Accretion, Clean Sliding, and Plugging in Fig. 3b).

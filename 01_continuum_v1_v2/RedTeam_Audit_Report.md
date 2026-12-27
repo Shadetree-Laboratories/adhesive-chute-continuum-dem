@@ -40,7 +40,11 @@ Direct inspection of `B11-3-Roberts-Paper1.pdf` **p. 11, Fig. 14** (compared aga
 - Moving downward in the flow direction (`ds > 0`) from $\theta_0 = \pi/2$ toward $\theta = 0$ rotates the tangent clockwise toward the vertical, so $\theta$ **decreases strictly**: $ds = -R\,d\theta$.
 - Outward normal equilibrium in Fig. 14 gives $N + \Delta m v^2/R - \Delta m g\sin\theta = 0 \implies N = \Delta m(g\sin\theta - v^2/R) \ge 0$ (matching Eq. 22).
 - Tangential Newton's 2nd law along `+s` gives $v\frac{dv}{ds} = g\cos\theta - \mu_E(g\sin\theta - v^2/R)$. Substituting $ds = -R\,d\theta$ yields:
-  $$-\frac{dv}{d\theta} - \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta).$$
+
+  $$
+  -\frac{dv}{d\theta} - \mu_E v = \frac{gR}{v}(\cos\theta - \mu_E\sin\theta).
+  $$
+
 - Roberts' printed **Eq. (21)** (`+dv/dtheta - mu_E*v = ...`) genuinely drops the leading minus sign (whereas Eq. 15 on p. 10 retains `-dv/dtheta` for the identical arc orientation). Independent `SymPy dsolve` confirms $\mu_E = 0, \theta_0 = \pi/2$ yields exact energy conservation $v^2 = v_0^2 + 2gR(1-\sin\theta)$ for the corrected ODE vs. inverted gravity $v^2 = v_0^2 - 2gR(1-\sin\theta)$ for Roberts' printed Eq. (21)/(23)/(25), verified against `SciPy Radau` to `3.13e-12 m/s`. **Confirmed genuine error in Roberts (Beltcon 11).**
 
 ### 1.2 Equation-Level Prior-Art Matrix

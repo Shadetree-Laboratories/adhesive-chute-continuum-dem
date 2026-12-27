@@ -4,7 +4,7 @@
 **Workspace / Output Directory:** `./02_dem_validation_R050/`  
 **Validated Continuum Model (Frozen Inputs):** `../01_continuum_v1_v2/step2_v2_refined_model.py`, `Path1_v2_Refined_Memo.md`, `step2_v2_dem_handoff_predictions.csv`  
 **DEM Engine:** Native 64-bit Windows **LAMMPS (30 Sep 2026 – Update 2)** (`GRANULAR` package: JKR cohesive normal + Mindlin-Deresiewicz tangential + SDS rolling resistance + viscoelastic damping + analytical curved `fix wall/gran/region` boundaries)  
-**Validation Protocol:** **Strictly Blind.** All micro-contact parameters (`gamma_pp`, `gamma_pw`, `mu`, `mu_r`) were calibrated and frozen in virtual shear/tensile cells (`step3_calibration\frozen_calibration_results.json`), and all v2 continuum trajectories were locked into `step3_blind_v2_predictions.csv` **before** launching a single convex chute simulation. Zero post-hoc parameter tuning was performed.
+**Validation Protocol:** **Strictly Blind.** All micro-contact parameters (`gamma_pp`, `gamma_pw`, `mu`, `mu_r`) were calibrated and frozen in virtual shear/tensile cells (`step3_calibration/frozen_calibration_results.json`), and all v2 continuum trajectories were locked into `step3_blind_v2_predictions.csv` **before** launching a single convex chute simulation. Zero post-hoc parameter tuning was performed.
 
 ---
 
@@ -35,9 +35,13 @@ Reality **validated** key pieces of v2 while **exposing two major unmodeled gran
 All shared micro-mechanical constants were fixed once before Step 3 (`step3_virtual_calibration.py`, `BASE_NUM`):
 - **Particle Size & Material (Iron-Ore / Mineral Scale, Carr 2019 / Simons 2015):** Polydisperse spheres uniform in $d \in [3.0, 4.0]\text{ mm}$ ($d_{\text{mean}} = 3.5\text{ mm}$, $d_{90} = 3.9\text{ mm} \le 4.0\text{ mm}$), particle density $\rho_p = 3600\text{ kg/m}^3$ (yielding realistic as-flowing bulk density $\rho_{\text{DEM}} \approx 2045\text{ kg/m}^3$), reduced soft-sphere Young's modulus $E = 10\text{ MPa}$ (standard DEM time-step scaling verified against Carr 2019 / Simons 2015), Poisson's ratio $\nu = 0.30$.
 - **Strict Rayleigh Timestep Safety:** For the smallest sphere ($R_{\min} = 1.5\text{ mm}$, shear modulus $G = E/[2(1+\nu)] = 3.846\text{ MPa}$):
-  $$t_{\text{Rayleigh}} = \frac{\pi R_{\min}}{0.1631\nu + 0.8766}\sqrt{\frac{\rho_p}{G}} = 155.8\ \mu\text{s}.$$
+
+  $$
+  t_{\text{Rayleigh}} = \frac{\pi R_{\min}}{0.1631\nu + 0.8766}\sqrt{\frac{\rho_p}{G}} = 155.8\ \mu\text{s}.
+  $$
+
   Every simulation uses $\Delta t = 1.6 \times 10^{-5}\text{ s} = \mathbf{0.103\,t_{\text{Rayleigh}}} \le 0.15\,t_{\text{Rayleigh}}$.
-- **Damping & Micro-Physics Verification (`step1_smoke_test\`):**
+- **Damping & Micro-Physics Verification (`step1_smoke_test/`):**
   - LAMMPS's `damping tsuji` / `coeff_restitution` is incompatible with `jkr`; therefore `damping viscoelastic` was calibrated directly via single-sphere drop/collision tests (`in.bounce`, `in.pp_bounce`) to $\eta_{pp} = 3.0 \times 10^7$ ($e_{pp} \approx 0.30$) and $\eta_{pw} = 1.9 \times 10^7$ ($e_{pw} \approx 0.28$), with rolling stiffness $k_{\text{roll}} = 1200\text{ N/m}$ and damping $\gamma_{\text{roll}} = 0.03$.
   - **500-Sphere Convex JKR Smoke Test (`in.smoke_500_damped`, `log.smoke_500_damped`):** Ran `30,000` steps (`0.36 s`) in `3.4 s` with **`0` dangerous builds**, confirming stable tensile wall clinging (`c_ntens = 15–29` out of `352` contacts, `fn_min = -0.022 N`) and clean `f_cwall[1..7]` force vector export.
   - **Exact JKR Pull-Off Audit (`in.pull_pp`, `in.pull_flat`, `in.pull_rplane`, `in.pull_cyl`):** Verified that LAMMPS particle–particle JKR pull-off equals **$1.00006 \times (3\pi\gamma R_{\text{eff}})$**, while `fix wall/gran/region` terminates contact at $\delta = 0$ with an exact analytical pull-off of **$\frac{8}{9} \cdot 3\pi\gamma R_{\text{eff}}$** (`0.8880` on a flat `plane` region vs. `0.8896` on the curved `cylinder` region). Using `fix wall/gran/region` on the flat calibration wall in Step 3 guarantees a **100% identical C++ kernel (`FixWallGranRegion`)** between calibration and convex chute runs.
@@ -78,7 +82,7 @@ Four independent virtual test rigs were executed in LAMMPS using the identical p
 3. **Internal Yield Locus (IYL: $\varphi_i, c$):** `2,600`-sphere rough-grip periodic direct shear cell pre-consolidated at `2,000 Pa` and sheared across `200, 500, 1000, 1500, 2000 Pa` (recording both ASTM D6128 incipient peak IYL and steady-state shear locus).
 4. **Direct Bulk Uniaxial Tensile Strength ($\sigma_{t,\text{int}}$):** Triply-periodic `1,500`-sphere RVE relaxed to `500 Pa` via Berendsen barostat and extended quasi-statically (`fix deform z erate +0.25`), measuring exact virial tension $\sigma_{t,\text{int}} = \max(-p_{zz})$.
 
-### 3.1 Frozen Micro-Parameters & Measured Macroscopic Bulk Properties (`step3_calibration\frozen_calibration_results.json`)
+### 3.1 Frozen Micro-Parameters & Measured Macroscopic Bulk Properties (`step3_calibration/frozen_calibration_results.json`)
 
 | Calibration Property | **Set 0 (Zero-Adhesion Baseline)** | **Set 3A (General — Clean Wall LO)** | **Set 3B (Scott Internal Delamination)** |
 | :--- | :---: | :---: | :---: |
@@ -151,10 +155,19 @@ All four production runs executed cleanly (`0` dangerous builds across `159,000`
 #### Run 3A — General Case (`PARTIAL` — Discovery of Cohesive Flexural Slab Cracking)
 - Blind v2 assumed a ductile continuum sheet smoothly conforming to `R = 0.50 m`, thinning to `30.4 mm`, and developing `-143.2 Pa` of wall tensile clinging to hold attachment down to **`24.07°`** (`-2.80°` past constant-$h$ `26.87°`).
 - **What 3D DEM actually revealed (`fig8` Panel b):** Set 3A's high bulk cohesion ($\sigma_{t,\text{int}} = 364.6\text{ Pa}, c_{\text{peak}} = 527.5\text{ Pa}$) turned the `45 mm` thick stream into a stiff brittle cake. Bending this slab onto $R = 0.50\text{ m}$ ($h_0/R = 0.09$) imposes an outer-fiber extensional bending strain of:
-  $$\varepsilon_{\text{bend}} \approx \frac{h_0}{2 R} = 4.5\% \gg \varepsilon_{\text{frac,JKR}} \sim 0.5\text{–}1.5\%.$$
+
+  $$
+  \varepsilon_{\text{bend}} \approx \frac{h_0}{2 R} = 4.5\% \gg \varepsilon_{\text{frac,JKR}} \sim 0.5\text{–}1.5\%.
+  $$
+
   Consequently, tension cracks nucleated from the top free surface right after entry (`56°–48°`), cleaving the sheet into discrete rigid chunks of length $L_{\text{chunk}} \approx 70\text{–}100\text{ mm}$ (`fig8` Panel b).
+
 - **Chordal Peeling Killed Short-Range JKR Tension:** A rigid chunk of length $L_{\text{chunk}} = 85\text{ mm}$ sitting on a cylinder of radius $R = 0.50\text{ m}$ has a chord-to-arc sagitta mismatch of:
-  $$\delta_{\text{chord}} = \frac{L_{\text{chunk}}^2}{8 R} \approx 1.8\text{ mm} \gg \delta_{\text{JKR,pull}} \approx 6\ \mu\text{m}.$$
+
+  $$
+  \delta_{\text{chord}} = \frac{L_{\text{chunk}}^2}{8 R} \approx 1.8\text{ mm} \gg \delta_{\text{JKR,pull}} \approx 6\ \mu\text{m}.
+  $$
+
   Because JKR solid-surface bonds snap over microns, rigid chunks cannot simultaneously keep their entire footprint bonded to the convex liner — they rock on narrow contact bands (`c_ncon = 162–259`, **less than half** of Run 0's `445–465`!). Thus:
   - Ensemble Force LO (`24.53°`) and Contact LO (`29.75°`) were still delayed past Run 0 (`37.70°`), mainly because adhesive shear drag $\tau_{\text{ad}}$ braked velocity (`1.53` vs. `1.86 m/s` at `38.75°`), and the detached chunks left a clean liner (`1.17%` residue, `0.31 mm`).
   - **However**, bulk Gap LO (`34.69 ± 4.82°`) peeled off `10.6°` *earlier* than blind v2 (`24.07°`) and `7.8°` earlier than constant-$h$ (`26.87°`), wall normal tension averaged only `-1.93 Pa` (never approaching `-143 Pa`), and `-18.2%` dilation prevented confirming v2's `-2.8°` thinning bonus.
@@ -211,9 +224,9 @@ All scripts, LAMMPS input decks, logs, CSVs, JSONs, and verified figures are sav
   - `step4_chute_suite.py` — Zero-compression scraped unit-tile builder, seamless tangent ribbon generator, runtime benchmark gate, and parallel convex chute runner (`benchmark`, `production_primary`, `production_3C`).
   - `step5_postprocess.py` — Objective snapshot/ensemble binning, exact 2D ballistic check, Run 3C side-wall stress/velocity profiler, and figure generator (`fig7`, `fig8`, `fig9`).
 - **Frozen Data & Metrics:**
-  - `step3_calibration\final_micro_params.json` & `step3_calibration\frozen_calibration_results.json`
+  - `step3_calibration/final_micro_params.json` & `step3_calibration/frozen_calibration_results.json`
   - `step3_blind_v2_predictions.csv` & `step3_blind_v2_summary.json`
-  - `step4_chutes\{Run0_Baseline, Run3A_General, Run3B_Delam, Run3C_Walled}\in.*`, `ribbon_*.data`, `log.*`, `dump_*.lammpstrj`
+  - `step4_chutes/{Run0_Baseline, Run3A_General, Run3B_Delam, Run3C_Walled}/in.*`, `ribbon_*.data`, `log.*`, `dump_*.lammpstrj`
   - `step5_dem_profiles.csv` & `step5_validation_metrics.json`
 - **Verified Publication Figures:**
   - `fig6_dem_calibration_wyl_iyl.png`
