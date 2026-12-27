@@ -1,6 +1,6 @@
 # Adhesive Transfer Chute Continuum Theory & Blind 3D DEM Validation
 
-An outsider, AI-assisted bulk-solids research study — built with **zero prior background in bulk-solids engineering** — testing how far AI-assisted research can go when held to strict verification gates: exact symbolic verification (`SymPy`), dual numerical ODE cross-checks (`SciPy DOP853`/`Radau`), adversarial clean-session red-teaming, full-text prior-art auditing (`282` OpenAlex works + complete theses/papers), and strictly blind 3D particle simulation (`LAMMPS GRANULAR` JKR) across two chute curvatures ($`R = 0.50\text{ m}`$ and $`R = 1.50\text{ m}`$).
+An outsider-directed, AI-enabled bulk-solids research study — built with **zero prior background in bulk-solids engineering** — testing how far these workflows can go when held to strict verification gates: exact symbolic verification (`SymPy`), dual numerical ODE cross-checks (`SciPy DOP853`/`Radau`), adversarial clean-session red-teaming, full-text prior-art auditing (`282` OpenAlex works + complete theses/papers), and strictly blind 3D particle simulation (`LAMMPS GRANULAR` JKR) across two chute curvatures ($`R = 0.50\text{ m}`$ and $`R = 1.50\text{ m}`$).
 
 ---
 
