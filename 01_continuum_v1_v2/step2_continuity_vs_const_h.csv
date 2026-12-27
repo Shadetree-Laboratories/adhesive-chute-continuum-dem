@@ -1,0 +1,5 @@
+case,tau_ad_Pa,sigma_o_Pa,var_h_exit_v_ms,const_h_exit_v_ms,rel_error_const_h_pct,physical_discrepancy
+"Straight (alpha=48 deg, v0=0.80 m/s, slow entry)",200.0,400.0,1.7925025771598369,4.770775931492052,166.15169162273642,Const-h misses finite terminal velocity v_inf=1.79 m/s and predicts unbounded runaway
+"Straight (alpha=48 deg, v0=3.50 m/s, fast entry)",200.0,400.0,1.797286076005044,0.0,-100.0,Const-h predicts FALSE PLUGGING at s=2.24 m; exact var-h thickens and settles to v_inf
+"Concave (R=2m, 0->60 deg, v0=2.5 m/s, tau_ad=250 Pa)",250.0,500.0,1.2772046768458987,1.0040636010957746,-21.385849950428888,"Thinning during early acceleration increases adhesive drag, while late deceleration thickens stream"
+"Convex (R=2m, 55->5 deg, v0=2.4 m/s, sigma_o=240 Pa)",120.0,240.0,4.582058888561772,4.007627376650266,-12.536537086973357,Stream thinning (50->26.2 mm) delays lift-off from 19.2 deg (const-h) to 7.8 deg (exact var-h) vs 37.8 deg (zero-ad)

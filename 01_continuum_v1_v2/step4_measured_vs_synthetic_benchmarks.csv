@@ -1,0 +1,9 @@
+dataset,provenance,rho_kgm3,mu,tau_ad_Pa,sigma_o_Pa,Ad_0,straight_v_exit,straight_stalled,concave_v_exit,concave_stalled,convex_theta_lo,convex_stalled
+Roberts Fig. 3: Coal / Dull Mild Steel (<=2 kPa),Measured (Direct WYL),1000.0,0.516,69.8,135.2,0.142,3.404,False,2.674,False,16.47,False
+Roberts Fig. 3: Coal / Polished Mild Steel (<=2 kPa),Measured (Direct WYL),1000.0,0.414,97.8,235.9,0.199,3.251,False,2.717,False,,False
+Ilic 2013 Fig. 4-16: Coal / Rubber Belt (0.7-5 kPa),Measured (Direct WYL),800.0,0.571,144.4,253.0,0.368,1.044,False,1.275,False,,False
+Ilic 2013 Fig. 4-16: Iron Ore / Rubber Belt (0.7-5 kPa),Measured (Direct WYL),2000.0,0.585,199.2,340.4,0.203,2.256,False,2.102,False,,False
+Schulze Fig. 8.15: 12% MC Coal / Mild Steel (1-10 kPa),Measured (Direct WYL),1000.0,0.587,102.1,174.0,0.208,2.187,False,2.067,False,,False
+Roberts Sec. 2.4: Sticky Coal / Mild Steel (sigma_o=1 kPa),Measured Tensile (Upper Sticky),1000.0,0.516,516.3,1000.0,1.053,0.0,True,0.0,True,,True
+"Schulze Fig. 8.5 (Synthetic f_ad=1.0, 2% Gypsum)",Synthetic Upper-Bound,1000.0,0.543,325.3,599.1,0.663,0.0,True,0.0,True,,True
+"Schulze Fig. 8.5 (Realistic f_ad=0.35, 2% Gypsum)",Synthetic Split (f_ad=0.35),1000.0,0.585,113.9,194.5,0.232,1.95,False,1.945,False,,False

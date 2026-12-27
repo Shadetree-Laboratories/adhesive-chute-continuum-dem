@@ -1,0 +1,9 @@
+{
+  "n_atoms_init": 33070,
+  "bench_steps": 4000,
+  "bench_elapsed_s": 44.11,
+  "steps_per_s": 90.68,
+  "full_steps": 45000,
+  "projected_minutes_per_run": 8.27,
+  "passes_20min_gate": true
+}

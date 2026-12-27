@@ -1,0 +1,38 @@
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p p f
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.08 0.0 0.04 0.0 0.145 units box
+create_box      1 box
+
+region          ins block 0.001 0.079 0.002 0.038 0.0025 0.135 units box
+create_atoms    1 random 4636 7701 ins overlap 0.0035 maxtry 400
+variable        diam atom random(0.003,0.004,8802)
+set             group all diameter v_diam
+set             group all density 3600.0
+
+pair_style      granular
+# Low friction during initial gravity settling achieves realistic dense random packing (phi_s ~ 0.585 -> rho ~ 2050 kg/m3)
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.25 rolling sds 1200.00 0.0300 0.05 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             1 all nve/sphere
+fix             grav all gravity 8.495709 vector 0.0 0.0 -1.0
+fix             bot all wall/gran granular jkr 1.000000e+07 1.900000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.20 damping viscoelastic zplane 0.0 NULL
+
+
+timestep        1.600000e-05
+thermo          3000
+run             16000
+
+# Gentle viscous damping to complete static equilibrium (zero over-compression!)
+fix             vdamp all viscous 0.0020
+run             4000
+
+write_dump      all custom tile_per40.dump id x y z diameter

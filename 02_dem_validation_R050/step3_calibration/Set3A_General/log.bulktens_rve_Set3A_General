@@ -1,0 +1,322 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p p p
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.048 0.0 0.048 0.0 0.048 units box
+create_box      1 box
+Created orthogonal box = (0 0 0) to (0.048 0.048 0.048)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 random 1500 9001 box overlap 0.0034 maxtry 400
+WARNING: Only inserted 1498 particles out of 1500 (src/create_atoms.cpp:949)
+Created 1498 atoms
+  using lattice units in orthogonal box = (0 0 0) to (0.048 0.048 0.048)
+  create_atoms CPU = 0.540 seconds
+variable        diam atom random(0.003,0.004,9002)
+set             group all diameter v_diam
+Setting atom values ...
+  1498 settings made for diameter
+set             group all density 3600.0
+Setting atom values ...
+  1498 settings made for density
+
+pair_style      granular
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.35 rolling sds 1200.00 0.0300 0.15 damping viscoelastic
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             1 all nve/sphere
+fix             vd all viscous 0.0010
+fix             comp all deform 1 x final 0.0 0.0394 y final 0.0 0.0394 z final 0.0 0.0394 remap x
+timestep        1.600000e-05
+thermo_style    custom step time
+run             8000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.0057993992
+  ghost atom cutoff = 0.0057993992
+  binsize = 0.0028996996, bins = 17 17 17
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 16.23 | 16.23 | 16.23 Mbytes
+   Step          Time     
+         0   0            
+      8000   0.128        
+Loop time of 2.97041 on 1 procs for 8000 steps with 1498 atoms
+
+97.3% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 2.5995     | 2.5995     | 2.5995     |   0.0 | 87.51
+Neigh   | 0.041024   | 0.041024   | 0.041024   |   0.0 |  1.38
+Comm    | 0.096871   | 0.096871   | 0.096871   |   0.0 |  3.26
+Output  | 1.2e-05    | 1.2e-05    | 1.2e-05    |   0.0 |  0.00
+Modify  | 0.20779    | 0.20779    | 0.20779    |   0.0 |  7.00
+Other   |            | 0.02516    |            |       |  0.85
+
+Nlocal:           1498 ave        1498 max        1498 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           1746 ave        1746 max        1746 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          15604 ave       15604 max       15604 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 15604
+Ave neighs/atom = 10.416555
+Neighbor list builds = 38
+Dangerous builds = 0
+unfix           comp
+
+compute         pvir all pressure NULL virial
+fix             pb all press/berendsen iso 500.0 500.0 0.015 modulus 5.0e5
+run             8000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 16.25 | 16.25 | 16.25 Mbytes
+   Step          Time     
+      8000   0.128        
+     16000   0.256        
+Loop time of 9.59509 on 1 procs for 8000 steps with 1498 atoms
+
+97.4% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 9.0793     | 9.0793     | 9.0793     |   0.0 | 94.62
+Neigh   | 0.005006   | 0.005006   | 0.005006   |   0.0 |  0.05
+Comm    | 0.15303    | 0.15303    | 0.15303    |   0.0 |  1.59
+Output  | 1e-05      | 1e-05      | 1e-05      |   0.0 |  0.00
+Modify  | 0.32188    | 0.32188    | 0.32188    |   0.0 |  3.35
+Other   |            | 0.03586    |            |       |  0.37
+
+Nlocal:           1498 ave        1498 max        1498 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           1734 ave        1734 max        1734 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          15447 ave       15447 max       15447 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 15447
+Ave neighs/atom = 10.311749
+Neighbor list builds = 3
+Dangerous builds = 0
+
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 2.150000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+run             5000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 16.25 | 16.25 | 16.25 Mbytes
+   Step          Time     
+     16000   0.256        
+     21000   0.336        
+Loop time of 5.61307 on 1 procs for 5000 steps with 1498 atoms
+
+97.2% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 5.3168     | 5.3168     | 5.3168     |   0.0 | 94.72
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.089777   | 0.089777   | 0.089777   |   0.0 |  1.60
+Output  | 8e-06      | 8e-06      | 8e-06      |   0.0 |  0.00
+Modify  | 0.18538    | 0.18538    | 0.18538    |   0.0 |  3.30
+Other   |            | 0.02107    |            |       |  0.38
+
+Nlocal:           1498 ave        1498 max        1498 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           1735 ave        1735 max        1735 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          15453 ave       15453 max       15453 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 15453
+Ave neighs/atom = 10.315754
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix           pb
+run             1000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 16.25 | 16.25 | 16.25 Mbytes
+   Step          Time     
+     21000   0.336        
+     22000   0.352        
+Loop time of 0.920037 on 1 procs for 1000 steps with 1498 atoms
+
+100.2% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.88695    | 0.88695    | 0.88695    |   0.0 | 96.40
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.015076   | 0.015076   | 0.015076   |   0.0 |  1.64
+Output  | 9e-06      | 9e-06      | 9e-06      |   0.0 |  0.00
+Modify  | 0.014702   | 0.014702   | 0.014702   |   0.0 |  1.60
+Other   |            | 0.003297   |            |       |  0.36
+
+Nlocal:           1498 ave        1498 max        1498 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           1740 ave        1740 max        1740 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          15520 ave       15520 max       15520 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 15520
+Ave neighs/atom = 10.360481
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable        vol equal lx*ly*lz
+variable        mtot equal mass(all)
+variable        rhob equal v_mtot/v_vol
+variable        sig_z equal -c_pvir[3]
+
+velocity        all set 0.0 0.0 0.0
+fix             pull all deform 1 z erate 0.25 remap x
+thermo          200
+thermo_style    custom step v_rhob c_pvir[1] c_pvir[3] v_sig_z
+run             20000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 16.25 | 16.25 | 16.25 Mbytes
+   Step         v_rhob       c_pvir[1]      c_pvir[3]       v_sig_z    
+     22000   2003.9467      282.59087      266.92625     -266.92625    
+     22200   2002.3448      241.39319      158.18282     -158.18282    
+     22400   2000.7455      200.98025      51.941303     -51.941303    
+     22600   1999.1487      161.73603     -46.25517       46.25517     
+     22800   1997.5545      123.31945     -141.05034      141.05034    
+     23000   1995.9628      86.760366     -222.95169      222.95169    
+     23200   1994.3737      51.708672     -293.37117      293.37117    
+     23400   1992.7871      20.123892     -339.71411      339.71411    
+     23600   1991.203      -13.26143      -359.61952      359.61952    
+     23800   1989.6214     -40.214498     -364.59428      364.59428    
+     24000   1988.0423     -64.586633     -321.0501       321.0501     
+     24200   1986.4658     -87.284012     -299.40859      299.40859    
+     24400   1984.8917     -104.82967     -251.41933      251.41933    
+     24600   1983.3201     -118.16686     -240.48367      240.48367    
+     24800   1981.7511     -125.31506     -199.0063       199.0063     
+     25000   1980.1845     -136.37932     -201.14801      201.14801    
+     25200   1978.6203     -151.24679     -209.26829      209.26829    
+     25400   1977.0587     -162.67349     -198.14342      198.14342    
+     25600   1975.4995     -172.04146     -171.73394      171.73394    
+     25800   1973.9427     -168.95192     -118.60378      118.60378    
+     26000   1972.3885     -169.70255     -93.025716      93.025716    
+     26200   1970.8366     -191.33035     -119.96904      119.96904    
+     26400   1969.2872     -196.97728     -108.14648      108.14648    
+     26600   1967.7403     -210.09676     -79.374574      79.374574    
+     26800   1966.1957     -224.11012     -95.169083      95.169083    
+     27000   1964.6536     -234.75167     -100.3103       100.3103     
+     27200   1963.1139     -233.0876      -64.640595      64.640595    
+     27400   1961.5766     -228.5653      -39.116254      39.116254    
+     27600   1960.0417     -243.45087     -64.754873      64.754873    
+     27800   1958.5093     -257.44499     -63.212633      63.212633    
+     28000   1956.9792     -260.84729     -55.248774      55.248774    
+     28200   1955.4515     -270.66804     -47.380858      47.380858    
+     28400   1953.9262     -272.19427     -59.170444      59.170444    
+     28600   1952.4032     -276.59905     -71.013285      71.013285    
+     28800   1950.8827     -268.25226     -43.265838      43.265838    
+     29000   1949.3645     -253.98471     -48.208111      48.208111    
+     29200   1947.8486     -249.34688     -61.858262      61.858262    
+     29400   1946.3352     -241.46526     -47.678056      47.678056    
+     29600   1944.824      -255.0079      -49.989431      49.989431    
+     29800   1943.3152     -257.48968     -56.184829      56.184829    
+     30000   1941.8088     -262.40007     -58.534606      58.534606    
+     30200   1940.3047     -258.97049     -57.697861      57.697861    
+     30400   1938.8029     -245.76519     -56.359959      56.359959    
+     30600   1937.3034     -249.469       -56.319853      56.319853    
+     30800   1935.8063     -253.77548     -52.958271      52.958271    
+     31000   1934.3115     -248.2987      -57.610501      57.610501    
+     31200   1932.8189     -240.36437     -49.740641      49.740641    
+     31400   1931.3287     -238.3386      -42.719528      42.719528    
+     31600   1929.8408     -235.91176     -33.356814      33.356814    
+     31800   1928.3552     -236.63089     -34.641529      34.641529    
+     32000   1926.8718     -222.6937      -29.527195      29.527195    
+     32200   1925.3907     -202.28623     -37.824641      37.824641    
+     32400   1923.9119     -185.91584     -41.13593       41.13593     
+     32600   1922.4354     -172.69394     -30.815379      30.815379    
+     32800   1920.9612     -177.10885     -29.573102      29.573102    
+     33000   1919.4892     -182.86377     -35.614707      35.614707    
+     33200   1918.0194     -173.52232     -38.281603      38.281603    
+     33400   1916.5519     -177.75955     -38.220612      38.220612    
+     33600   1915.0867     -164.05477     -29.28458       29.28458     
+     33800   1913.6236     -163.46841     -31.077937      31.077937    
+     34000   1912.1629     -163.2313      -37.435379      37.435379    
+     34200   1910.7043     -158.9793      -38.978539      38.978539    
+     34400   1909.248      -164.67556     -35.174927      35.174927    
+     34600   1907.7939     -155.58109     -32.542984      32.542984    
+     34800   1906.342      -154.42498     -32.027768      32.027768    
+     35000   1904.8923     -151.03418     -36.877323      36.877323    
+     35200   1903.4448     -158.86826     -32.943543      32.943543    
+     35400   1901.9995     -158.56955     -31.314879      31.314879    
+     35600   1900.5564     -162.83077     -31.092449      31.092449    
+     35800   1899.1155     -166.32765     -36.46441       36.46441     
+     36000   1897.6768     -167.9143      -38.884552      38.884552    
+     36200   1896.2402     -171.50773     -35.421444      35.421444    
+     36400   1894.8059     -167.9615      -35.21028       35.21028     
+     36600   1893.3737     -158.61471     -35.655778      35.655778    
+     36800   1891.9436     -159.1609      -38.566279      38.566279    
+     37000   1890.5157     -157.23017     -38.149035      38.149035    
+     37200   1889.09       -156.41893     -36.102145      36.102145    
+     37400   1887.6664     -143.29448     -36.560689      36.560689    
+     37600   1886.245      -142.51111     -29.685993      29.685993    
+     37800   1884.8257     -155.06682     -34.726113      34.726113    
+     38000   1883.4085     -148.35697     -34.17139       34.17139     
+     38200   1881.9935     -148.73534     -34.711633      34.711633    
+     38400   1880.5806     -148.68861     -39.744021      39.744021    
+     38600   1879.1698     -147.53338     -37.52568       37.52568     
+     38800   1877.7611     -147.50329     -32.66092       32.66092     
+     39000   1876.3546     -152.04102     -36.886871      36.886871    
+     39200   1874.9501     -157.06053     -36.877137      36.877137    
+     39400   1873.5477     -154.71617     -37.986806      37.986806    
+     39600   1872.1475     -150.98476     -36.264549      36.264549    
+     39800   1870.7493     -145.25093     -33.429835      33.429835    
+     40000   1869.3532     -138.47702     -32.502783      32.502783    
+     40200   1867.9592     -132.22774     -38.651006      38.651006    
+     40400   1866.5673     -131.27376     -41.521849      41.521849    
+     40600   1865.1775     -136.04861     -37.434159      37.434159    
+     40800   1863.7897     -130.85222     -32.259386      32.259386    
+     41000   1862.404      -127.83249     -31.780596      31.780596    
+     41200   1861.0203     -122.40192     -38.767467      38.767467    
+     41400   1859.6387     -114.97031     -37.931395      37.931395    
+     41600   1858.2592     -110.89229     -41.139814      41.139814    
+     41800   1856.8816     -109.47838     -38.909306      38.909306    
+     42000   1855.5062     -108.16408     -28.010557      28.010557    
+Loop time of 18.7627 on 1 procs for 20000 steps with 1498 atoms
+
+97.3% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 17.708     | 17.708     | 17.708     |   0.0 | 94.38
+Neigh   | 0.005006   | 0.005006   | 0.005006   |   0.0 |  0.03
+Comm    | 0.33915    | 0.33915    | 0.33915    |   0.0 |  1.81
+Output  | 0.003905   | 0.003905   | 0.003905   |   0.0 |  0.02
+Modify  | 0.62982    | 0.62982    | 0.62982    |   0.0 |  3.36
+Other   |            | 0.0771     |            |       |  0.41
+
+Nlocal:           1498 ave        1498 max        1498 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           1703 ave        1703 max        1703 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          14732 ave       14732 max       14732 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 14732
+Ave neighs/atom = 9.8344459
+Neighbor list builds = 3
+Dangerous builds = 0
+Total wall time: 0:00:38

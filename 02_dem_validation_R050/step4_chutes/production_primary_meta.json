@@ -1,0 +1,20 @@
+[
+  {
+    "run_name": "Run0_Baseline",
+    "n_atoms_init": 39919,
+    "n_steps": 45000,
+    "elapsed_s": 638.51
+  },
+  {
+    "run_name": "Run3B_Delam",
+    "n_atoms_init": 39919,
+    "n_steps": 45000,
+    "elapsed_s": 870.02
+  },
+  {
+    "run_name": "Run3A_General",
+    "n_atoms_init": 39919,
+    "n_steps": 45000,
+    "elapsed_s": 872.95
+  }
+]

@@ -1,0 +1,13 @@
+moisture_pct,tau_ad_Pa,model,sig_crit_Pa,side_zcrit_frac_45,st45_v_exit,st45_stalled,st55_v_exit,st55_stalled,conc_v_exit,conc_stalled,conv_v_exit,conv_lo,conv_stalled
+1.0,265.8,Uncapped (step2),0.0,0.0,0.521,False,1.392,False,0.453,False,2.212,False,False
+1.0,265.8,"Capped (step2 EYL: phi_i=55 deg, c=0.2*tad)",240.2,1.0,0.645,False,1.607,False,0.71,False,2.652,True,False
+1.0,265.8,"Capped (IYL: phi_i=40 deg, c=0.2*tad)",718.0,1.0,1.214,False,3.8,False,1.668,False,3.209,True,False
+1.0,265.8,"Capped (IYL: phi_i=40 deg, c=0.5*tad)",448.8,1.0,0.667,False,1.915,False,0.822,False,2.95,False,False
+2.0,325.3,Uncapped (step2),0.0,0.0,0.0,True,1.041,False,0.0,True,0.0,False,True
+2.0,325.3,"Capped (step2 EYL: phi_i=55 deg, c=0.2*tad)",294.0,1.0,0.0,True,1.254,False,0.0,True,0.0,False,True
+2.0,325.3,"Capped (IYL: phi_i=40 deg, c=0.2*tad)",878.8,1.0,0.63,False,3.467,False,1.518,False,3.225,True,False
+2.0,325.3,"Capped (IYL: phi_i=40 deg, c=0.5*tad)",549.2,1.0,0.0,True,1.451,False,0.233,False,0.0,False,True
+5.0,786.3,Uncapped (step2),0.0,0.0,0.0,True,0.0,True,0.0,True,0.0,False,True
+5.0,786.3,"Capped (step2 EYL: phi_i=55 deg, c=0.2*tad)",710.6,1.0,0.0,True,0.0,True,0.0,True,0.0,False,True
+5.0,786.3,"Capped (IYL: phi_i=40 deg, c=0.2*tad)",2124.1,1.0,0.0,True,1.526,False,0.0,True,0.0,False,True
+5.0,786.3,"Capped (IYL: phi_i=40 deg, c=0.5*tad)",1327.6,1.0,0.0,True,0.0,True,0.0,True,0.0,False,True

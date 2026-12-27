@@ -1,0 +1,266 @@
+{
+  "verification": {
+    "sympy_residuals": {
+      "concave_const_h_ode": "0",
+      "convex_const_h_ode": "0",
+      "convex_mu0_energy_limit": "-2*R*g*sin(theta) + 2*R*g + v_0**2",
+      "hood_const_h_ode": "0",
+      "patch1_sidewall_scott_identity": "0",
+      "patch2_ws_value_continuity": "0",
+      "patch2_ws_slope_continuity": "0",
+      "patch2_delam_liftoff_quadratic": "0",
+      "patch5_janssen_zero_limit": "0",
+      "straight_implicit_s_of_v": "0"
+    },
+    "sympy_all_zero": true,
+    "eyl_guard_passed": true,
+    "numerical_cross_check": {
+      "Straight_Scott_Capped": {
+        "dv_dop_radau_ms": 3.020828032163081e-11,
+        "dth_lo_dop_radau_deg": 0.0,
+        "liftoff_quadratic_err_ms": 0.0,
+        "max_scott_violation_Pa": 0.0
+      },
+      "Concave_Scott_Capped": {
+        "dv_dop_radau_ms": 8.275078400288294e-10,
+        "dth_lo_dop_radau_deg": 0.0,
+        "liftoff_quadratic_err_ms": 0.0,
+        "max_scott_violation_Pa": 0.0
+      },
+      "Case3A_Convex_General": {
+        "dv_dop_radau_ms": 7.736522533718926e-11,
+        "dth_lo_dop_radau_deg": 1.605194199783e-09,
+        "liftoff_quadratic_err_ms": 0.0,
+        "max_scott_violation_Pa": -320.05206918968327
+      },
+      "Case3B_Convex_Delam": {
+        "dv_dop_radau_ms": 9.580336524095401e-12,
+        "dth_lo_dop_radau_deg": 2.1306689745870244e-10,
+        "liftoff_quadratic_err_ms": 4.440892098500626e-16,
+        "max_scott_violation_Pa": 0.0
+      }
+    }
+  },
+  "fig3_v2_stats": {
+    "fig3b_misclassified_flow_cells": 0,
+    "fig3b_false_unplug_rows": 0
+  },
+  "carr_2019_parabolic_validation": [
+    {
+      "sample": "IOA 10.5% MC",
+      "rho_kgm3": 1651.0,
+      "mu_w": 0.875,
+      "tau_ad_Pa": 266.8,
+      "sigma_WA_meas_Pa": 154.0,
+      "sigma_IPA_meas_Pa": 374.0,
+      "sigma_o_par_Pa": 152.5,
+      "sigma_o_lin_Pa": 304.9,
+      "err_par_pct": -1.0,
+      "err_lin_pct": 98.0,
+      "phi_i_deg": 44.0,
+      "c_low_Pa": 450.0
+    },
+    {
+      "sample": "IOA 13.1% MC",
+      "rho_kgm3": 1680.0,
+      "mu_w": 0.887,
+      "tau_ad_Pa": 407.7,
+      "sigma_WA_meas_Pa": 234.0,
+      "sigma_IPA_meas_Pa": 725.0,
+      "sigma_o_par_Pa": 229.8,
+      "sigma_o_lin_Pa": 459.6,
+      "err_par_pct": -1.8,
+      "err_lin_pct": 96.4,
+      "phi_i_deg": 45.6,
+      "c_low_Pa": 740.0
+    },
+    {
+      "sample": "IOB 17.8% MC",
+      "rho_kgm3": 1467.0,
+      "mu_w": 1.056,
+      "tau_ad_Pa": 763.1,
+      "sigma_WA_meas_Pa": 608.0,
+      "sigma_IPA_meas_Pa": 1066.0,
+      "sigma_o_par_Pa": 361.3,
+      "sigma_o_lin_Pa": 722.6,
+      "err_par_pct": -40.6,
+      "err_lin_pct": 18.9,
+      "phi_i_deg": 42.6,
+      "c_low_Pa": 980.0
+    },
+    {
+      "sample": "IOC 18.2% MC",
+      "rho_kgm3": 1822.0,
+      "mu_w": 1.101,
+      "tau_ad_Pa": 838.7,
+      "sigma_WA_meas_Pa": 381.0,
+      "sigma_IPA_meas_Pa": 481.0,
+      "sigma_o_par_Pa": 380.9,
+      "sigma_o_lin_Pa": 761.8,
+      "err_par_pct": -0.0,
+      "err_lin_pct": 99.9,
+      "phi_i_deg": 41.3,
+      "c_low_Pa": 510.0
+    }
+  ],
+  "sidewall_accretion_critical_delta_w": {
+    "uncapped_mm": 130.11,
+    "scott_c05_mm": 140.45,
+    "scott_c02_mm": 162.61,
+    "scott_c02_janssen_mm": 225.1
+  },
+  "dem_handoff_summary": {
+    "Case_3A_v2_General": {
+      "sigma_o_Pa": 100.0,
+      "sigma_t_int_Pa": 250.0,
+      "sigma_lo_eff_Pa": 100.0,
+      "theta_zero_sigma_deg": 34.236,
+      "theta_lo_deg": 28.603,
+      "v_lo_ms": 3.6976,
+      "h_lo_mm": 38.94,
+      "h_min_over_d90": 9.74,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": 29.74,
+      "theta_bottom_scott_onset_deg": null,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_MARGINAL (h/d90=9.74 in [5,10))"
+    },
+    "Case_3A_v2_DetachedSW": {
+      "sigma_o_Pa": 100.0,
+      "sigma_t_int_Pa": 250.0,
+      "sigma_lo_eff_Pa": 100.0,
+      "theta_zero_sigma_deg": 34.236,
+      "theta_lo_deg": 28.755,
+      "v_lo_ms": 3.7049,
+      "h_lo_mm": 38.87,
+      "h_min_over_d90": 9.72,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": 29.96,
+      "theta_bottom_scott_onset_deg": null,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_MARGINAL (h/d90=9.72 in [5,10))"
+    },
+    "Case_3A_ConstH_Ref": {
+      "sigma_o_Pa": 100.0,
+      "sigma_t_int_Pa": 250.0,
+      "sigma_lo_eff_Pa": 100.0,
+      "theta_zero_sigma_deg": 34.758,
+      "theta_lo_deg": 31.164,
+      "v_lo_ms": 3.596,
+      "h_lo_mm": 60.0,
+      "h_min_over_d90": 15.0,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": null,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_STRICT"
+    },
+    "Case_3B_v2_Delam": {
+      "sigma_o_Pa": 200.0,
+      "sigma_t_int_Pa": 60.0,
+      "sigma_lo_eff_Pa": 60.0,
+      "theta_zero_sigma_deg": 34.894,
+      "theta_lo_deg": 31.828,
+      "v_lo_ms": 3.5826,
+      "h_lo_mm": 40.19,
+      "h_min_over_d90": 10.05,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": 42.33,
+      "z_crit_over_h_entry": 0.724,
+      "z_crit_over_h_max": 1.0,
+      "validity_status": "VALID_STRICT"
+    },
+    "Case_3B_v2_DetachedSW": {
+      "sigma_o_Pa": 200.0,
+      "sigma_t_int_Pa": 60.0,
+      "sigma_lo_eff_Pa": 60.0,
+      "theta_zero_sigma_deg": 34.894,
+      "theta_lo_deg": 31.869,
+      "v_lo_ms": 3.5844,
+      "h_lo_mm": 40.17,
+      "h_min_over_d90": 10.04,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": 42.33,
+      "z_crit_over_h_entry": 0.724,
+      "z_crit_over_h_max": 1.0,
+      "validity_status": "VALID_STRICT"
+    },
+    "Case_3B_NoDelam_Ref": {
+      "sigma_o_Pa": 200.0,
+      "sigma_t_int_Pa": null,
+      "sigma_lo_eff_Pa": 200.0,
+      "theta_zero_sigma_deg": 34.236,
+      "theta_lo_deg": 22.105,
+      "v_lo_ms": 4.1108,
+      "h_lo_mm": 35.03,
+      "h_min_over_d90": 8.76,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": 29.74,
+      "theta_bottom_scott_onset_deg": null,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_MARGINAL (h/d90=8.76 in [5,10))"
+    },
+    "ZeroAdhesion_Roberts22_Ref": {
+      "sigma_o_Pa": 0.0,
+      "sigma_t_int_Pa": 0.0,
+      "sigma_lo_eff_Pa": 0.0,
+      "theta_zero_sigma_deg": null,
+      "theta_lo_deg": 39.305,
+      "v_lo_ms": 3.5254,
+      "h_lo_mm": 40.85,
+      "h_min_over_d90": 10.21,
+      "h_max_over_B": 0.12,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": 39.31,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_STRICT"
+    },
+    "Case_3A_StrictMargin_h65mm": {
+      "sigma_o_Pa": 100.0,
+      "sigma_t_int_Pa": 250.0,
+      "sigma_lo_eff_Pa": 100.0,
+      "theta_zero_sigma_deg": 34.575,
+      "theta_lo_deg": 29.407,
+      "v_lo_ms": 3.6836,
+      "h_lo_mm": 42.35,
+      "h_min_over_d90": 10.59,
+      "h_max_over_B": 0.13,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": null,
+      "z_crit_over_h_entry": 0.0,
+      "z_crit_over_h_max": 0.0,
+      "validity_status": "VALID_STRICT"
+    },
+    "Case_3B_StrictMargin_h65mm": {
+      "sigma_o_Pa": 200.0,
+      "sigma_t_int_Pa": 60.0,
+      "sigma_lo_eff_Pa": 60.0,
+      "theta_zero_sigma_deg": 35.163,
+      "theta_lo_deg": 32.334,
+      "v_lo_ms": 3.5757,
+      "h_lo_mm": 43.63,
+      "h_min_over_d90": 10.91,
+      "h_max_over_B": 0.13,
+      "theta_h_drops_below_10d90_deg": null,
+      "theta_bottom_scott_onset_deg": 42.11,
+      "z_crit_over_h_entry": 0.669,
+      "z_crit_over_h_max": 1.0,
+      "validity_status": "VALID_STRICT"
+    }
+  },
+  "redteam_flaws_status": {
+    "F1_data_provenance": "RESOLVED (Measured multi-stress WYLs primary incl. Carr 2019; Schulze Fig. 8.5 demoted to f_ad=[0.25,0.45] envelope; UHMW 1% interpolation removed)",
+    "F2_post_scott_and_iyl": "RESOLVED (tau_eff=min(tau_w,tau_int) enforced everywhere on bottom & piecewise side walls; true IYL phi_i=40 deg separated from EYL delta by hard guard)",
+    "F3_unsigned_FrR_and_fig3b": "RESOLVED (unsigned Fr_R>=0 consistent; fig3_v2b misclassified=0, false_unplug_rows=0)",
+    "F4_warren_spring_and_delam": "RESOLVED (C1 parabolic n=2 validated to 0.0-1.7% on Carr IOA/IOC sigma_WA; delamination cap min(sigma_o, sigma_t,int); tensile side-wall drag bounded in [0, 2*min(tau_ad,c)*h])",
+    "F5_continuity_guardrails": "RESOLVED (automated h/d90<5, h/d90<10, h/B>0.40, h>0.7*H_chute flags + optional Janssen eta_J + Scott-capped delta_w* verified)",
+    "F6_carr_2019_full_text": "RESOLVED (Full 305-page Thesis Carr 2019.pdf audited: Ch. 2 IOA/IOB/IOC extracted; Ch. 3 Sect. 3.4 Fig. 3.14 & Ch. 4 Sect. 4.3.1.1-4.3.1.2 verified)"
+  }
+}

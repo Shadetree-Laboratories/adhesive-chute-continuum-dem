@@ -1,0 +1,32 @@
+{
+  "total_parallel_wall_min": 16.26,
+  "runs": [
+    {
+      "run_name": "Run0_R150",
+      "n_atoms_init": 58220,
+      "n_tiles": 20,
+      "n_steps": 48000,
+      "elapsed_s": 569.62,
+      "elapsed_min": 9.49,
+      "dangerous_builds": 0
+    },
+    {
+      "run_name": "Run3A_R150",
+      "n_atoms_init": 58220,
+      "n_tiles": 20,
+      "n_steps": 48000,
+      "elapsed_s": 975.02,
+      "elapsed_min": 16.25,
+      "dangerous_builds": 0
+    },
+    {
+      "run_name": "Run3B_R150",
+      "n_atoms_init": 58220,
+      "n_tiles": 20,
+      "n_steps": 48000,
+      "elapsed_s": 973.28,
+      "elapsed_min": 16.22,
+      "dangerous_builds": 0
+    }
+  ]
+}

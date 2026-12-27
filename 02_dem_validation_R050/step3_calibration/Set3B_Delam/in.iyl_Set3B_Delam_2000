@@ -1,0 +1,42 @@
+
+read_restart    bulk_2000Pa_Set3B_Delam.restart
+pair_style      granular
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 8.500000e-01 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 8.500000e-01 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+pair_coeff      1 3 jkr 1.000000e+07 3.000000e+07 0.300 8.500000e-01 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+pair_coeff      2 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+pair_coeff      3 3 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+pair_coeff      2 3 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+neigh_modify    exclude group gbot gbot
+neigh_modify    exclude group gtop gtop
+
+velocity        gbot set 0.0 0.0 0.0
+fix             safefloor gmid wall/gran granular jkr 1.000000e+07 1.900000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.80 damping viscoelastic zplane -0.0005 NULL
+fix             int_mid gmid nve/sphere
+fix             int_top gtop rigid/nve single force 1 off off on torque 1 off off off
+
+variable        ntop equal count(gtop)
+variable        ftrg equal -6.272/v_ntop
+fix             load_trg gtop addforce 0.0 0.0 v_ftrg
+fix             dampz gtop viscous 0.002
+
+timestep        1.600000e-05
+thermo_style    custom step time
+run             5000
+
+unfix           int_top
+velocity        gtop set 0.05 0.0 0.0
+fix             int_top gtop rigid/nve single force 1 off off on torque 1 off off off
+
+compute         fxb gbot reduce sum fx
+compute         fzb gbot reduce sum fz
+compute         vxtop gtop reduce ave vx
+variable        sig_n equal -c_fzb/0.0031360000000000003
+variable        tau_s equal c_fxb/0.0031360000000000003
+
+thermo          500
+thermo_style    custom step time v_sig_n v_tau_s c_vxtop
+run             32000

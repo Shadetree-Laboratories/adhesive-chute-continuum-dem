@@ -1,0 +1,129 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p f f
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.06 0.0 0.15 0.0 0.145 units box
+create_box      1 box
+Created orthogonal box = (0 0 0) to (0.06 0.15 0.145)
+  1 by 1 by 1 MPI processor grid
+
+region          ins block 0.001 0.059 0.0022 0.1478 0.0025 0.135 units box
+create_atoms    1 random 13039 7701 ins overlap 0.0035 maxtry 400
+Created 13039 atoms
+  using lattice units in orthogonal box = (0 0 0) to (0.06 0.15 0.145)
+  create_atoms CPU = 15.389 seconds
+variable        diam atom random(0.003,0.004,8802)
+set             group all diameter v_diam
+Setting atom values ...
+  13039 settings made for diameter
+set             group all density 3600.0
+Setting atom values ...
+  13039 settings made for density
+
+pair_style      granular
+# Low friction during initial gravity settling achieves realistic dense random packing (phi_s ~ 0.585 -> rho ~ 2050 kg/m3)
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.25 rolling sds 1200.00 0.0300 0.05 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             1 all nve/sphere
+fix             grav all gravity 8.495709 vector 0.0 0.0 -1.0
+fix             bot all wall/gran granular jkr 1.000000e+07 1.900000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.20 damping viscoelastic zplane 0.0 NULL
+fix ywalls all wall/gran granular jkr 1.000000e+07 1.900000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.10 damping viscoelastic yplane 0.0 0.15
+
+timestep        1.600000e-05
+thermo          3000
+run             16000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.0057999619
+  ghost atom cutoff = 0.0057999619
+  binsize = 0.0028999809, bins = 21 52 51
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 18.35 | 18.35 | 18.35 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+         0   0              0              0              0              597.51849    
+      3000   2.9271641e+17  0              0              0.079037469    50.263234    
+      6000   6.6308048e+17  0              0              0.17904088     269.66405    
+      9000   1.1414165e+16  0              0              0.0030819821   266.92434    
+     12000   5.3336237e+14  0              0              0.0001440152   170.55594    
+     15000   4.6308252e+13  0              0              1.2503867e-05  166.86078    
+     16000   1.9791592e+13  0              0              5.3440029e-06  155.47839    
+Loop time of 68.8129 on 1 procs for 16000 steps with 13039 atoms
+
+92.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 60.608     | 60.608     | 60.608     |   0.0 | 88.08
+Neigh   | 1.2239     | 1.2239     | 1.2239     |   0.0 |  1.78
+Comm    | 0.41449    | 0.41449    | 0.41449    |   0.0 |  0.60
+Output  | 0.000208   | 0.000208   | 0.000208   |   0.0 |  0.00
+Modify  | 6.1107     | 6.1107     | 6.1107     |   0.0 |  8.88
+Other   |            | 0.4557     |            |       |  0.66
+
+Nlocal:          13039 ave       13039 max       13039 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2499 ave        2499 max        2499 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         120731 ave      120731 max      120731 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 120731
+Ave neighs/atom = 9.2592223
+Neighbor list builds = 165
+Dangerous builds = 0
+
+# Gentle viscous damping to complete static equilibrium (zero over-compression!)
+fix             vdamp all viscous 0.0020
+run             4000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 24.46 | 24.46 | 24.46 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+     16000   1.9791592e+13  0              0              5.3440029e-06  155.47859    
+     18000   3.6470014e+12  0              0              9.8474071e-07  163.47393    
+     20000   9.4839409e+11  0              0              2.5607949e-07  159.63126    
+Loop time of 28.8428 on 1 procs for 4000 steps with 13039 atoms
+
+91.9% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 26.6       | 26.6       | 26.6       |   0.0 | 92.22
+Neigh   | 0.040655   | 0.040655   | 0.040655   |   0.0 |  0.14
+Comm    | 0.12046    | 0.12046    | 0.12046    |   0.0 |  0.42
+Output  | 7.8e-05    | 7.8e-05    | 7.8e-05    |   0.0 |  0.00
+Modify  | 1.9398     | 1.9398     | 1.9398     |   0.0 |  6.73
+Other   |            | 0.1416     |            |       |  0.49
+
+Nlocal:          13039 ave       13039 max       13039 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2500 ave        2500 max        2500 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         120792 ave      120792 max      120792 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 120792
+Ave neighs/atom = 9.2639006
+Neighbor list builds = 4
+Dangerous builds = 0
+
+write_dump      all custom tile_wall150_60.dump id x y z diameter
+Total wall time: 0:01:53

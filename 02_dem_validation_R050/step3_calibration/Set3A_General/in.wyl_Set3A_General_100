@@ -1,0 +1,79 @@
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p p f
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.056 0.0 0.056 -0.005 0.075 units box
+create_box      2 box
+region          bot_plane plane 0.0 0.0 0.0 0.0 0.0 1.0 units box
+region          ins block 0.002 0.054 0.002 0.054 0.0025 0.050 units box
+create_atoms    1 random 1400 3003 ins overlap 0.0038 maxtry 300
+variable        diam atom random(0.003,0.004,4004)
+set             group all diameter v_diam
+set             group all density 3600.0
+
+pair_style      granular
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.40 rolling sds 1200.00 0.0300 0.15 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+pair_coeff      2 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             int1 all nve/sphere
+fix             grav all gravity 9.81 vector 0.0 0.0 -1.0
+fix             botwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 7.800000e-01 tangential mindlin_rescale/force NULL 1.0 0.4000 rolling sds 1200.00 0.0300 0.4800 damping viscoelastic region bot_plane contacts
+
+timestep        1.600000e-05
+thermo_style    custom step time
+run             12000
+
+# Activate WYL ring bulk & lid interactions
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 2.150000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 3.225000e+00 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+
+compute         zmax all reduce max z
+run             0
+variable        zcut equal c_zmax-0.0050
+region          lidreg block INF INF INF INF v_zcut INF units box
+group           lid region lidreg
+group           bulk subtract all lid
+set             group lid type 2
+
+unfix           int1
+unfix           grav
+neigh_modify    exclude group lid lid
+fix             int_bulk bulk nve/sphere
+fix             int_lid lid rigid/nve single force 1 off off on torque 1 off off off
+fix             damp_z lid viscous 0.005
+
+# Pre-consolidate at max(sigma_target, 500 Pa)
+variable        nlid equal count(lid)
+variable        fpre equal -1.568/v_nlid
+fix             load_pre lid addforce 0.0 0.0 v_fpre
+run             5000
+
+# Relax to exact target normal load sigma_target
+unfix           load_pre
+variable        ftrg equal -0.31360000000000005/v_nlid
+fix             load_trg lid addforce 0.0 0.0 v_ftrg
+run             4000
+
+# Steady horizontal shear at v_x = 0.04 m/s
+unfix           int_lid
+velocity        lid set 0.04 0.0 0.0
+fix             int_lid lid rigid/nve single force 1 off off on torque 1 off off off
+
+compute         fn_w bulk reduce sum f_botwall[4]
+compute         ft_w bulk reduce sum f_botwall[2]
+compute         nc_w bulk reduce sum f_botwall[1]
+compute         vxlid lid reduce ave vx
+variable        sig_w equal c_fn_w/0.0031360000000000003
+variable        tau_w equal -c_ft_w/0.0031360000000000003
+
+thermo          500
+thermo_style    custom step time v_sig_w v_tau_w c_nc_w c_vxlid
+run             28000

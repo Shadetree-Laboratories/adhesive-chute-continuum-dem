@@ -1,0 +1,10 @@
+case,h_min_mm,h_max_vge0.1_mm,h_max_raw_m,h_over_B_max,janssen_stress_ratio,h_min/d90_FGD_Gypsum,h_min/d90_Fine_Ore_4mm,h_min/d90_IronOre_ROM_Carr,h_min/d90_ROM_Coal
+"Fig2a Straight slow (v0=0.8, tau=200)",66.9,150.0,0.15,0.3,0.923,669.46,19.13,6.69,2.23
+"Fig2a Straight fast (v0=3.5, tau=200)",34.3,66.8,0.07,0.13,0.965,342.86,9.8,3.43,1.14
+"Fig2b Concave (v0=2.5, tau=250)",53.2,117.4,0.12,0.23,0.939,532.01,15.2,5.32,1.77
+"Fig2c Convex var-h (v0=2.4, sig_o=240)",26.2,50.0,0.05,0.1,0.973,262.27,7.49,2.62,0.87
+Sec4 Straight UHMW 10% (v0=2.0),15.1,50.0,0.05,0.1,0.973,151.19,4.32,1.51,0.5
+Sec4 Straight Steel 1% (tau=266),50.0,192.0,0.19,0.38,0.903,500.0,14.29,5.0,1.67
+Sec4 Straight Steel 2% (tau=325 -> stalls),50.0,592.8,1.41,1.19,0.737,500.0,14.29,5.0,1.67
+Sec4 Concave Steel 1% (tau=266),48.4,220.6,0.22,0.44,0.889,484.23,13.84,4.84,1.61
+Sec4 Convex Roberts Fig.3 Dull Steel,24.6,52.0,0.05,0.1,0.972,245.79,7.02,2.46,0.82

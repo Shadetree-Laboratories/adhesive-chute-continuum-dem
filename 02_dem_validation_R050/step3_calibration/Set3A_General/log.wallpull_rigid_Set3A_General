@@ -1,0 +1,513 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p p f
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.056 0.0 0.056 -0.005 0.075 units box
+create_box      2 box
+Created orthogonal box = (0 0 -0.005) to (0.056 0.056 0.075)
+  1 by 1 by 1 MPI processor grid
+region          bot_plane plane 0.0 0.0 0.0 0.0 0.0 1.0 units box
+region          ins block 0.002 0.054 0.002 0.054 0.0025 0.050 units box
+create_atoms    1 random 1400 3003 ins overlap 0.0038 maxtry 300
+WARNING: Only inserted 1396 particles out of 1400 (src/create_atoms.cpp:949)
+Created 1396 atoms
+  using lattice units in orthogonal box = (0 0 -0.005) to (0.056 0.056 0.075)
+  create_atoms CPU = 0.460 seconds
+variable        diam atom random(0.003,0.004,4004)
+set             group all diameter v_diam
+Setting atom values ...
+  1396 settings made for diameter
+set             group all density 3600.0
+Setting atom values ...
+  1396 settings made for density
+
+pair_style      granular
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.40 rolling sds 1200.00 0.0300 0.15 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+pair_coeff      2 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             int1 all nve/sphere
+fix             grav all gravity 9.81 vector 0.0 0.0 -1.0
+fix             botwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 7.800000e-01 tangential mindlin_rescale/force NULL 1.0 0.4000 rolling sds 1200.00 0.0300 0.4800 damping viscoelastic region bot_plane contacts
+
+timestep        1.600000e-05
+thermo_style    custom step time
+run             12000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.0057999439
+  ghost atom cutoff = 0.0057999439
+  binsize = 0.002899972, bins = 20 20 28
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 17.33 | 17.33 | 17.33 Mbytes
+   Step          Time     
+         0   0            
+     12000   0.192        
+Loop time of 6.04269 on 1 procs for 12000 steps with 1396 atoms
+
+97.5% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 5.0751     | 5.0751     | 5.0751     |   0.0 | 83.99
+Neigh   | 0.045317   | 0.045317   | 0.045317   |   0.0 |  0.75
+Comm    | 0.061274   | 0.061274   | 0.061274   |   0.0 |  1.01
+Output  | 1.6e-05    | 1.6e-05    | 1.6e-05    |   0.0 |  0.00
+Modify  | 0.82407    | 0.82407    | 0.82407    |   0.0 | 13.64
+Other   |            | 0.03688    |            |       |  0.61
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            618 ave         618 max         618 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          12017 ave       12017 max       12017 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 12017
+Ave neighs/atom = 8.6081662
+Neighbor list builds = 57
+Dangerous builds = 0
+
+# Turn ON exact calibrated p-p & lid grip interactions
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 2.150000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 6.450000e+00 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+
+compute         zmax all reduce max z
+run             0
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 17.33 | 17.33 | 17.33 Mbytes
+   Step          Time     
+     12000   0.192        
+Loop time of 0 on 1 procs for 0 steps with 1396 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            619 ave         619 max         619 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          12057 ave       12057 max       12057 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 12057
+Ave neighs/atom = 8.6368195
+Neighbor list builds = 0
+Dangerous builds = 0
+variable        zcut equal c_zmax-0.0050
+region          lidreg block INF INF INF INF v_zcut INF units box
+group           lid region lidreg
+259 atoms in group lid
+group           bulk subtract all lid
+1137 atoms in group bulk
+set             group lid type 2
+Setting atom values ...
+  259 settings made for type
+
+unfix           int1
+unfix           grav
+neigh_modify    exclude group lid lid
+fix             int_bulk bulk nve/sphere
+fix             int_lid lid rigid/nve single force 1 off off on torque 1 off off off
+  1 rigid bodies with 259 atoms
+fix             damp_z lid viscous 0.005
+fix             damp_b bulk viscous 0.002
+
+# Consolidate at 500 Pa (matching chute entry stress rho*g*h0)
+variable        nlid equal count(lid)
+variable        f500 equal -1.568/v_nlid
+fix             load_pre lid addforce 0.0 0.0 v_f500
+run             6000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step          Time     
+     12000   0.192        
+     18000   0.288        
+Loop time of 5.80395 on 1 procs for 6000 steps with 1396 atoms
+
+96.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 5.0657     | 5.0657     | 5.0657     |   0.0 | 87.28
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.038982   | 0.038982   | 0.038982   |   0.0 |  0.67
+Output  | 7e-06      | 7e-06      | 7e-06      |   0.0 |  0.00
+Modify  | 0.67715    | 0.67715    | 0.67715    |   0.0 | 11.67
+Other   |            | 0.02214    |            |       |  0.38
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            622 ave         622 max         622 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          11047 ave       11047 max       11047 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 11047
+Ave neighs/atom = 7.9133238
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# SMOOTH quasi-static ramp unload 500 Pa -> 5 Pa (zero rebound shock!)
+unfix           load_pre
+variable        framp equal ramp(-1.568,-0.015680000000000003)/v_nlid
+fix             load_rmp lid addforce 0.0 0.0 v_framp
+run             8000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step          Time     
+     18000   0.288        
+     26000   0.416        
+Loop time of 6.96914 on 1 procs for 8000 steps with 1396 atoms
+
+98.2% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 6.1208     | 6.1208     | 6.1208     |   0.0 | 87.83
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.046431   | 0.046431   | 0.046431   |   0.0 |  0.67
+Output  | 6e-06      | 6e-06      | 6e-06      |   0.0 |  0.00
+Modify  | 0.77572    | 0.77572    | 0.77572    |   0.0 | 11.13
+Other   |            | 0.0262     |            |       |  0.38
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            621 ave         621 max         621 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          11125 ave       11125 max       11125 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 11125
+Ave neighs/atom = 7.9691977
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix           load_rmp
+velocity        all set 0.0 0.0 0.0
+WARNING: Changing velocities of atoms in rigid bodies. This has no effect unless rigid bodies are rebuilt (src/velocity.cpp:102)
+write_restart   settled_Set3A_General.restart
+System init for write_restart ...
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+
+# (a) Rigid-cake pull-off straight from equilibrated JKR monolayer -> exact sigma_o!
+unfix           int_bulk
+unfix           int_lid
+unfix           damp_z
+unfix           damp_b
+fix             pull_all all move linear 0.0 0.0 0.0005
+
+compute         fn_w all reduce sum f_botwall[4]
+compute         nc_w all reduce sum f_botwall[1]
+variable        sig_w equal c_fn_w/0.0031360000000000003
+thermo          20
+thermo_style    custom step time v_sig_w c_nc_w
+run             5000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 17.83 | 17.83 | 17.83 Mbytes
+   Step          Time         v_sig_w         c_nc_w    
+     26000   0.416          14.380511      77           
+     26020   0.41632        4.0008149      77           
+     26040   0.41664       -1.7760612      77           
+     26060   0.41696       -7.5085335      77           
+     26080   0.41728       -13.196271      77           
+     26100   0.4176        -14.827138      76           
+     26120   0.41792       -20.39069       76           
+     26140   0.41824       -22.256247      75           
+     26160   0.41856       -27.698193      75           
+     26180   0.41888       -33.09571       75           
+     26200   0.4192        -38.448451      75           
+     26220   0.41952       -40.024996      74           
+     26240   0.41984       -45.255792      74           
+     26260   0.42016       -50.441749      74           
+     26280   0.42048       -55.582502      74           
+     26300   0.4208        -60.677681      74           
+     26320   0.42112       -62.356206      73           
+     26340   0.42144       -67.329733      73           
+     26360   0.42176       -68.857831      72           
+     26380   0.42208       -70.36514       71           
+     26400   0.4224        -75.141892      71           
+     26420   0.42272       -79.873666      71           
+     26440   0.42304       -77.398203      69           
+     26460   0.42336       -81.978026      69           
+     26480   0.42368       -86.51369       69           
+     26500   0.424         -83.641098      67           
+     26520   0.42432       -84.01189       66           
+     26540   0.42464       -88.318828      66           
+     26560   0.42496       -88.903473      65           
+     26580   0.42528       -93.093504      65           
+     26600   0.4256        -97.24113       65           
+     26620   0.42592       -98.072192      64           
+     26640   0.42624       -97.880903      63           
+     26660   0.42656       -101.83569      63           
+     26680   0.42688       -102.40971      62           
+     26700   0.4272        -106.25113      62           
+     26720   0.42752       -106.10102      61           
+     26740   0.42784       -105.77649      60           
+     26760   0.42816       -109.42664      60           
+     26780   0.42848       -113.03597      60           
+     26800   0.4288        -116.60408      60           
+     26820   0.42912       -115.91397      59           
+     26840   0.42944       -119.36467      59           
+     26860   0.42976       -119.28131      58           
+     26880   0.43008       -118.88702      57           
+     26900   0.4304        -122.1515       57           
+     26920   0.43072       -125.37538      57           
+     26940   0.43104       -128.55826      57           
+     26960   0.43136       -128.40352      56           
+     26980   0.43168       -131.47384      56           
+     27000   0.432         -130.44967      55           
+     27020   0.43232       -133.4038       55           
+     27040   0.43264       -132.19556      54           
+     27060   0.43296       -135.03297      54           
+     27080   0.43328       -137.8293       54           
+     27100   0.4336        -136.56936      53           
+     27120   0.43392       -139.24865      53           
+     27140   0.43424       -138.0883       52           
+     27160   0.43456       -140.6517       52           
+     27180   0.43488       -143.17363      52           
+     27200   0.4352        -142.37914      51           
+     27220   0.43552       -138.33456      49           
+     27240   0.43584       -133.22411      47           
+     27260   0.43616       -121.29926      43           
+     27280   0.43648       -108.11964      39           
+     27300   0.4368        -98.303047      36           
+     27320   0.43712       -96.67001       35           
+     27340   0.43744       -91.300298      33           
+     27360   0.43776       -89.100475      32           
+     27380   0.43808       -80.351195      29           
+     27400   0.4384        -73.949666      27           
+     27420   0.43872       -71.17994       26           
+     27440   0.43904       -64.075336      24           
+     27460   0.43936       -65.2647        24           
+     27480   0.43968       -59.004811      22           
+     27500   0.44          -55.987636      21           
+     27520   0.44032       -53.621855      20           
+     27540   0.44064       -47.559052      18           
+     27560   0.44096       -48.46829       18           
+     27580   0.44128       -45.631238      17           
+     27600   0.4416        -42.253671      16           
+     27620   0.44192       -39.455875      15           
+     27640   0.44224       -32.957982      13           
+     27660   0.44256       -30.309172      12           
+     27680   0.44288       -26.933599      11           
+     27700   0.4432        -27.532087      11           
+     27720   0.44352       -24.441507      10           
+     27740   0.44384       -24.990994      10           
+     27760   0.44416       -25.532804      10           
+     27780   0.44448       -22.485392      9            
+     27800   0.4448        -19.683494      8            
+     27820   0.44512       -20.142851      8            
+     27840   0.44544       -20.596169      8            
+     27860   0.44576       -21.043381      8            
+     27880   0.44608       -21.484422      8            
+     27900   0.4464        -21.919222      8            
+     27920   0.44672       -14.542077      6            
+     27940   0.44704       -14.898761      6            
+     27960   0.44736       -15.251053      6            
+     27980   0.44768       -15.598909      6            
+     28000   0.448         -15.942284      6            
+     28020   0.44832       -16.281132      6            
+     28040   0.44864       -16.615405      6            
+     28060   0.44896       -16.945056      6            
+     28080   0.44928       -17.270034      6            
+     28100   0.4496        -17.590287      6            
+     28120   0.44992       -13.868594      5            
+     28140   0.45024       -14.145555      5            
+     28160   0.45056       -14.418668      5            
+     28180   0.45088       -14.687894      5            
+     28200   0.4512        -14.953189      5            
+     28220   0.45152       -15.21451       5            
+     28240   0.45184       -15.471811      5            
+     28260   0.45216       -15.725047      5            
+     28280   0.45248       -11.960038      4            
+     28300   0.4528        -12.172144      4            
+     28320   0.45312       -12.381086      4            
+     28340   0.45344       -12.586827      4            
+     28360   0.45376       -12.789332      4            
+     28380   0.45408       -12.988564      4            
+     28400   0.4544        -13.184484      4            
+     28420   0.45472       -13.377052      4            
+     28440   0.45504       -13.566227      4            
+     28460   0.45536       -9.9099876      3            
+     28480   0.45568       -10.060105      3            
+     28500   0.456         -10.20773       3            
+     28520   0.45632       -10.352836      3            
+     28540   0.45664       -10.495391      3            
+     28560   0.45696       -10.635365      3            
+     28580   0.45728       -10.772725      3            
+     28600   0.4576        -10.907439      3            
+     28620   0.45792       -11.039472      3            
+     28640   0.45824       -11.16879       3            
+     28660   0.45856       -7.201047       2            
+     28680   0.45888       -7.2916781      2            
+     28700   0.4592        -7.3805375      2            
+     28720   0.45952       -7.4676024      2            
+     28740   0.45984       -7.5528492      2            
+     28760   0.46016       -7.6362537      2            
+     28780   0.46048       -7.7177905      2            
+     28800   0.4608        -7.7974336      2            
+     28820   0.46112       -3.6822181      1            
+     28840   0.46144       -3.7238835      1            
+     28860   0.46176       -3.7646311      1            
+     28880   0.46208       -3.8044483      1            
+     28900   0.4624        -3.843322       1            
+     28920   0.46272       -3.8812388      1            
+     28940   0.46304       -3.9181844      1            
+     28960   0.46336       -3.9541442      1            
+     28980   0.46368       -3.9891032      1            
+     29000   0.464          0              0            
+     29020   0.46432        0              0            
+     29040   0.46464        0              0            
+     29060   0.46496        0              0            
+     29080   0.46528        0              0            
+     29100   0.4656         0              0            
+     29120   0.46592        0              0            
+     29140   0.46624        0              0            
+     29160   0.46656        0              0            
+     29180   0.46688        0              0            
+     29200   0.4672         0              0            
+     29220   0.46752        0              0            
+     29240   0.46784        0              0            
+     29260   0.46816        0              0            
+     29280   0.46848        0              0            
+     29300   0.4688         0              0            
+     29320   0.46912        0              0            
+     29340   0.46944        0              0            
+     29360   0.46976        0              0            
+     29380   0.47008        0              0            
+     29400   0.4704         0              0            
+     29420   0.47072        0              0            
+     29440   0.47104        0              0            
+     29460   0.47136        0              0            
+     29480   0.47168        0              0            
+     29500   0.472          0              0            
+     29520   0.47232        0              0            
+     29540   0.47264        0              0            
+     29560   0.47296        0              0            
+     29580   0.47328        0              0            
+     29600   0.4736         0              0            
+     29620   0.47392        0              0            
+     29640   0.47424        0              0            
+     29660   0.47456        0              0            
+     29680   0.47488        0              0            
+     29700   0.4752         0              0            
+     29720   0.47552        0              0            
+     29740   0.47584        0              0            
+     29760   0.47616        0              0            
+     29780   0.47648        0              0            
+     29800   0.4768         0              0            
+     29820   0.47712        0              0            
+     29840   0.47744        0              0            
+     29860   0.47776        0              0            
+     29880   0.47808        0              0            
+     29900   0.4784         0              0            
+     29920   0.47872        0              0            
+     29940   0.47904        0              0            
+     29960   0.47936        0              0            
+     29980   0.47968        0              0            
+     30000   0.48           0              0            
+     30020   0.48032        0              0            
+     30040   0.48064        0              0            
+     30060   0.48096        0              0            
+     30080   0.48128        0              0            
+     30100   0.4816         0              0            
+     30120   0.48192        0              0            
+     30140   0.48224        0              0            
+     30160   0.48256        0              0            
+     30180   0.48288        0              0            
+     30200   0.4832         0              0            
+     30220   0.48352        0              0            
+     30240   0.48384        0              0            
+     30260   0.48416        0              0            
+     30280   0.48448        0              0            
+     30300   0.4848         0              0            
+     30320   0.48512        0              0            
+     30340   0.48544        0              0            
+     30360   0.48576        0              0            
+     30380   0.48608        0              0            
+     30400   0.4864         0              0            
+     30420   0.48672        0              0            
+     30440   0.48704        0              0            
+     30460   0.48736        0              0            
+     30480   0.48768        0              0            
+     30500   0.488          0              0            
+     30520   0.48832        0              0            
+     30540   0.48864        0              0            
+     30560   0.48896        0              0            
+     30580   0.48928        0              0            
+     30600   0.4896         0              0            
+     30620   0.48992        0              0            
+     30640   0.49024        0              0            
+     30660   0.49056        0              0            
+     30680   0.49088        0              0            
+     30700   0.4912         0              0            
+     30720   0.49152        0              0            
+     30740   0.49184        0              0            
+     30760   0.49216        0              0            
+     30780   0.49248        0              0            
+     30800   0.4928         0              0            
+     30820   0.49312        0              0            
+     30840   0.49344        0              0            
+     30860   0.49376        0              0            
+     30880   0.49408        0              0            
+     30900   0.4944         0              0            
+     30920   0.49472        0              0            
+     30940   0.49504        0              0            
+     30960   0.49536        0              0            
+     30980   0.49568        0              0            
+     31000   0.496          0              0            
+Loop time of 3.22596 on 1 procs for 5000 steps with 1396 atoms
+
+99.3% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 2.9539     | 2.9539     | 2.9539     |   0.0 | 91.57
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.027109   | 0.027109   | 0.027109   |   0.0 |  0.84
+Output  | 0.002354   | 0.002354   | 0.002354   |   0.0 |  0.07
+Modify  | 0.22789    | 0.22789    | 0.22789    |   0.0 |  7.06
+Other   |            | 0.01466    |            |       |  0.45
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            623 ave         623 max         623 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          11084 ave       11084 max       11084 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 11084
+Ave neighs/atom = 7.9398281
+Neighbor list builds = 0
+Dangerous builds = 0
+Total wall time: 0:00:22

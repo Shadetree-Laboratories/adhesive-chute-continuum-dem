@@ -1,0 +1,1158 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+# Path 3b Industrial-Curvature Control: Run0_R150
+# Convex circular arc R = 1.50 m (h0/R = 0.030), theta: 60 -> 12 deg, h0 = 45.0 mm, v0 = 2.07846 m/s (Fr_R0 = 0.2936)
+# Periodic lateral width W_per = 32.0 mm (8 * d_max)
+# Frozen micro-params (ZERO re-calibration): {"mu_pp": 0.9, "mur_pp": 0.72, "gamma_pp": 0.0, "mu_pw": 0.5, "mur_pw": 0.6, "gamma_pw": 0.0}
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        f p f
+newton          off
+comm_modify     vel yes
+
+read_data       ribbon_Run0_R150.data
+Reading data file ...
+  orthogonal box = (-0.8 0 0.18) to (1.95 0.032 2.25)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  58220 atoms
+  reading velocities ...
+  58220 velocities
+  read_data CPU = 0.386 seconds
+
+# Convex cylinder exterior wall: center (0,0), axis along y, radius R = 1.50 m
+region          cyl_wall cylinder y 0.0 0.0 1.500000 -1.0 1.0 side out units box
+
+# Upstream tangent conveyor belt (s < -2 mm), chute (s >= -2 mm), and wake plane (s >= -50 mm)
+region          belt_reg plane -0.001732 0.0 0.001000 -0.86602540 0.0 0.50000000 side in units box
+region          chute_reg plane -0.001732 0.0 0.001000 0.86602540 0.0 -0.50000000 side in units box
+region          wake_reg plane -0.043301 0.0 0.025000 0.86602540 0.0 -0.50000000 side in units box
+
+group           in_belt dynamic all region belt_reg every 1
+dynamic group in_belt defined
+group           in_chute dynamic all region chute_reg every 1
+dynamic group in_chute defined
+
+pair_style      granular
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+
+neighbor        0.0020 bin
+neigh_modify    delay 0 every 1 check yes
+neigh_modify    exclude type 2 2
+
+fix             int_all all nve/sphere
+fix             grav in_chute gravity 9.81 vector 0.0 0.0 -1.0
+fix             cwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.5000 rolling sds 1200.00 0.0300 0.6000 damping viscoelastic region cyl_wall contacts
+fix             drive_belt in_belt setforce 0.0 0.0 0.0
+
+# Diagnostics
+variable        rmag atom sqrt(x*x+z*z)+1e-12
+variable        fn_w atom f_cwall[1]*(f_cwall[2]*x+f_cwall[4]*z)/v_rmag
+variable        is_tens atom (f_cwall[1]>0.5)*(v_fn_w<0.0)
+compute         ncon all reduce sum f_cwall[1]
+compute         ntens all reduce sum v_is_tens
+compute         ke in_chute ke
+
+timestep        1.600000e-05
+thermo          600
+thermo_style    custom step time atoms c_ke c_ncon c_ntens
+thermo_modify   lost ignore flush yes
+
+# Transient fill phase (50 x 600 = 30000 steps)
+variable        jt loop 50
+label           loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  1679 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.006
+  ghost atom cutoff = 0.006
+  binsize = 0.003, bins = 917 11 690
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 82.58 | 82.58 | 82.58 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+         0   0                  58220   0              5              0            
+       600   0.0096             58220   0.12006107     43             0            
+Loop time of 3.25147 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  2392 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+       600   0.0096             58220   0.12006107     43             0            
+      1200   0.0192             58220   0.2565706      85             0            
+Loop time of 3.39433 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  3124 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      1200   0.0192             58220   0.2565706      85             0            
+      1800   0.0288             58220   0.39913332     128            0            
+Loop time of 3.51662 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  3850 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      1800   0.0288             58220   0.39913332     128            0            
+      2400   0.0384             58220   0.54058661     171            2            
+Loop time of 4.10002 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  4581 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      2400   0.0384             58220   0.54058661     171            2            
+      3000   0.048              58220   0.6894281      209            0            
+Loop time of 3.87364 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  5296 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      3000   0.048              58220   0.6894281      209            0            
+      3600   0.0576             58220   0.84178961     249            0            
+Loop time of 4.00827 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  6031 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      3600   0.0576             58220   0.84178961     249            0            
+      4200   0.0672             58220   0.9986849      301            1            
+Loop time of 4.25213 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  6759 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      4200   0.0672             58220   0.9986849      301            1            
+      4800   0.0768             58220   1.1606163      341            3            
+Loop time of 4.52196 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  7485 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      4800   0.0768             58220   1.1606163      341            3            
+      5400   0.0864             58220   1.3254572      379            1            
+Loop time of 4.6763 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  8204 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      5400   0.0864             58220   1.3254572      379            1            
+      6000   0.096              58220   1.4975189      417            0            
+Loop time of 4.85358 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  8931 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      6000   0.096              58220   1.4975189      417            0            
+      6600   0.1056             58220   1.6748661      472            7            
+Loop time of 4.92397 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  9668 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 83.21 | 83.21 | 83.21 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      6600   0.1056             58220   1.6748661      472            7            
+      7200   0.1152             58220   1.8598521      509            4            
+Loop time of 5.01816 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  10389 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      7200   0.1152             58220   1.8598521      509            4            
+      7800   0.1248             58220   2.0479583      559            0            
+Loop time of 5.85708 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  11113 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      7800   0.1248             58220   2.0479583      559            0            
+      8400   0.1344             58220   2.2440548      594            2            
+Loop time of 6.19466 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  11837 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      8400   0.1344             58220   2.2440548      594            2            
+      9000   0.144              58220   2.4463866      645            9            
+Loop time of 6.33705 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  12575 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      9000   0.144              58220   2.4463866      645            8            
+      9600   0.1536             58220   2.6609431      695            5            
+Loop time of 6.21301 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  13297 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+      9600   0.1536             58220   2.6609431      695            5            
+     10200   0.1632             58220   2.8809231      729            5            
+Loop time of 6.25156 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  14022 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     10200   0.1632             58220   2.8809231      729            5            
+     10800   0.1728             58220   3.1112681      769            8            
+Loop time of 6.72065 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  14743 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     10800   0.1728             58220   3.1112681      769            8            
+     11400   0.1824             58220   3.3512417      816            8            
+Loop time of 6.55983 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  15480 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     11400   0.1824             58220   3.3512417      816            7            
+     12000   0.192              58220   3.6033834      863            7            
+Loop time of 6.55309 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  16202 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     12000   0.192              58220   3.6033834      863            7            
+     12600   0.2016             58220   3.8636068      877            6            
+Loop time of 6.68818 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  16921 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     12600   0.2016             58220   3.8636068      877            6            
+     13200   0.2112             58220   4.1386863      908            6            
+Loop time of 6.98806 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  17647 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     13200   0.2112             58220   4.1386863      908            5            
+     13800   0.2208             58220   4.4247323      936            12           
+Loop time of 6.97119 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  18387 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     13800   0.2208             58220   4.4247323      936            12           
+     14400   0.2304             58220   4.7296062      956            9            
+Loop time of 6.95173 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  19100 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     14400   0.2304             58220   4.7296062      956            8            
+     15000   0.24               58220   5.0437322      957            6            
+Loop time of 7.36134 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  19827 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     15000   0.24               58220   5.0437322      957            6            
+     15600   0.2496             58220   5.3746868      940            9            
+Loop time of 7.46018 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  20552 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.31 | 89.31 | 89.31 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     15600   0.2496             58220   5.3746868      940            9            
+     16200   0.2592             58220   5.7197302      945            9            
+Loop time of 7.92533 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  21290 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 89.69 | 89.69 | 89.69 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     16200   0.2592             58220   5.7197302      945            8            
+     16800   0.2688             58220   6.0825092      970            7            
+Loop time of 7.70788 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  22002 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     16800   0.2688             58220   6.0825092      970            6            
+     17400   0.2784             58220   6.4576327      956            8            
+Loop time of 8.37816 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  22735 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     17400   0.2784             58220   6.4576327      956            8            
+     18000   0.288              58220   6.853091       963            13           
+Loop time of 8.31086 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  23454 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     18000   0.288              58220   6.853091       963            12           
+     18600   0.2976             58220   7.2626807      953            11           
+Loop time of 7.5924 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  24191 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     18600   0.2976             58220   7.2626807      953            11           
+     19200   0.3072             58220   7.6937721      976            12           
+Loop time of 7.76878 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  24908 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     19200   0.3072             58220   7.6937721      976            11           
+     19800   0.3168             58220   8.1418791      978            13           
+Loop time of 7.81038 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  25636 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     19800   0.3168             58220   8.1418791      978            13           
+     20400   0.3264             58220   8.6123527      983            10           
+Loop time of 7.85504 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  26361 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     20400   0.3264             58220   8.6123527      983            10           
+     21000   0.336              58220   9.0974635      976            10           
+Loop time of 8.3565 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  27096 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     21000   0.336              58220   9.0974635      976            8            
+     21600   0.3456             58220   9.6046356      968            9            
+Loop time of 8.42945 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  27815 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     21600   0.3456             58220   9.6046356      968            9            
+     22200   0.3552             58220   10.132894      965            10           
+Loop time of 7.88191 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  28543 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     22200   0.3552             58220   10.132894      965            10           
+     22800   0.3648             58220   10.68202       973            6            
+Loop time of 8.35169 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  29261 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     22800   0.3648             58220   10.68202       973            6            
+     23400   0.3744             58220   11.254217      963            7            
+Loop time of 8.62529 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  29995 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     23400   0.3744             58220   11.254217      963            7            
+     24000   0.384              58220   11.848079      964            9            
+Loop time of 8.71546 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  30719 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     24000   0.384              58220   11.848079      964            9            
+     24600   0.3936             58220   12.462439      948            9            
+Loop time of 8.17768 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  31442 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     24600   0.3936             58220   12.462439      948            8            
+     25200   0.4032             58220   13.100136      959            11           
+Loop time of 7.37709 on 1 procs for 600 steps with 58220 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  32164 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     25200   0.4032             58220   13.100136      959            10           
+     25800   0.4128             58193   13.734308      978            13           
+Loop time of 7.60581 on 1 procs for 600 steps with 58193 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  32869 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     25800   0.4128             58193   13.734308      978            11           
+     26400   0.4224             58098   14.312836      949            11           
+Loop time of 7.48702 on 1 procs for 600 steps with 58098 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  33502 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     26400   0.4224             58098   14.312836      949            11           
+     27000   0.432              57882   14.788051      960            10           
+Loop time of 7.32317 on 1 procs for 600 steps with 57882 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  34004 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     27000   0.432              57878   14.784878      960            8            
+     27600   0.4416             57629   15.24486       949            12           
+Loop time of 7.38279 on 1 procs for 600 steps with 57629 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  34476 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     27600   0.4416             57628   15.243453      949            11           
+     28200   0.4512             57334   15.670544      964            13           
+Loop time of 8.46532 on 1 procs for 600 steps with 57334 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  34917 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     28200   0.4512             57333   15.669879      964            10           
+     28800   0.4608             56863   15.927566      968            7            
+Loop time of 8.36168 on 1 procs for 600 steps with 56863 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  35169 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     28800   0.4608             56863   15.927566      968            7            
+     29400   0.4704             56105   15.891224      973            17           
+Loop time of 8.26856 on 1 procs for 600 steps with 56105 atoms
+
+next            jt
+jump            SELF loop_trans
+set             region wake_reg type 1
+Setting atom values ...
+  35128 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     29400   0.4704             56102   15.88731       973            16           
+     30000   0.48               55438   15.9412        976            15           
+Loop time of 8.18357 on 1 procs for 600 steps with 55438 atoms
+
+next            jt
+jump            SELF loop_trans
+
+# Steady-state dump: exact per-particle wall forces f_cwall[1..7], zero duplicate frames!
+dump            dss all custom 600 dump_Run0_R150.lammpstrj id radius x y z vx vy vz f_cwall[1] f_cwall[2] f_cwall[3] f_cwall[4] f_cwall[5] f_cwall[6] f_cwall[7]
+dump_modify     dss format float %.6g first no
+
+variable        js loop 30
+label           loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35190 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 95.42 | 95.42 | 95.42 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     30000   0.48               55434   15.937932      976            14           
+     30600   0.4896             54695   15.941955      977            5            
+Loop time of 8.21205 on 1 procs for 600 steps with 54695 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35182 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     30600   0.4896             54689   15.934594      977            5            
+     31200   0.4992             53954   15.915475      978            10           
+Loop time of 8.51107 on 1 procs for 600 steps with 53954 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35163 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     31200   0.4992             53954   15.915475      978            9            
+     31800   0.5088             53212   15.894909      967            7            
+Loop time of 8.3617 on 1 procs for 600 steps with 53212 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35140 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     31800   0.5088             53212   15.894909      967            5            
+     32400   0.5184             52545   15.950551      982            10           
+Loop time of 7.88287 on 1 procs for 600 steps with 52545 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35202 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     32400   0.5184             52544   15.949012      982            10           
+     33000   0.528              51785   15.932457      982            10           
+Loop time of 8.52862 on 1 procs for 600 steps with 51785 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35177 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     33000   0.528              51782   15.928647      982            10           
+     33600   0.5376             51034   15.901629      961            7            
+Loop time of 8.12814 on 1 procs for 600 steps with 51034 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35147 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     33600   0.5376             51032   15.899782      961            7            
+     34200   0.5472             50307   15.895726      959            10           
+Loop time of 7.78061 on 1 procs for 600 steps with 50307 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35137 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     34200   0.5472             50301   15.890754      959            10           
+     34800   0.5568             49635   15.94501       960            6            
+Loop time of 7.5345 on 1 procs for 600 steps with 49635 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35197 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     34800   0.5568             49631   15.940319      960            6            
+     35400   0.5664             48874   15.927551      956            14           
+Loop time of 8.23283 on 1 procs for 600 steps with 48874 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35167 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     35400   0.5664             48872   15.924648      956            13           
+     36000   0.576              48150   15.920553      958            7            
+Loop time of 8.05227 on 1 procs for 600 steps with 48150 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35170 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     36000   0.576              48146   15.916784      958            6            
+     36600   0.5856             47443   15.938293      966            7            
+Loop time of 8.12514 on 1 procs for 600 steps with 47443 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35179 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     36600   0.5856             47439   15.934426      966            7            
+     37200   0.5952             46749   15.961984      964            12           
+Loop time of 7.59681 on 1 procs for 600 steps with 46749 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35217 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     37200   0.5952             46748   15.960716      964            11           
+     37800   0.6048             45947   15.900685      978            6            
+Loop time of 8.08404 on 1 procs for 600 steps with 45947 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35140 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     37800   0.6048             45943   15.895788      978            5            
+     38400   0.6144             45245   15.919164      985            20           
+Loop time of 7.80966 on 1 procs for 600 steps with 45245 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35169 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     38400   0.6144             45239   15.913929      985            20           
+     39000   0.624              44519   15.920096      967            10           
+Loop time of 7.63739 on 1 procs for 600 steps with 44519 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35158 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     39000   0.624              44516   15.916905      967            8            
+     39600   0.6336             43776   15.88756       957            8            
+Loop time of 7.6836 on 1 procs for 600 steps with 43776 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35149 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     39600   0.6336             43774   15.885267      957            7            
+     40200   0.6432             43034   15.888855      961            8            
+Loop time of 7.90888 on 1 procs for 600 steps with 43034 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35134 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     40200   0.6432             43033   15.887929      961            7            
+     40800   0.6528             42322   15.896543      961            9            
+Loop time of 7.32139 on 1 procs for 600 steps with 42322 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35149 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     40800   0.6528             42320   15.895078      961            8            
+     41400   0.6624             41600   15.896816      963            5            
+Loop time of 7.28457 on 1 procs for 600 steps with 41600 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35147 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     41400   0.6624             41598   15.893818      963            5            
+     42000   0.672              40923   15.937399      945            7            
+Loop time of 7.29812 on 1 procs for 600 steps with 40923 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35193 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     42000   0.672              40921   15.935684      945            6            
+     42600   0.6816             40186   15.944545      977            9            
+Loop time of 7.15351 on 1 procs for 600 steps with 40186 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35192 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     42600   0.6816             40185   15.943619      977            8            
+     43200   0.6912             39422   15.902556      970            9            
+Loop time of 7.24536 on 1 procs for 600 steps with 39422 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35154 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     43200   0.6912             39418   15.898613      970            9            
+     43800   0.7008             38653   15.84696       971            11           
+Loop time of 7.07226 on 1 procs for 600 steps with 38653 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35104 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     43800   0.7008             38652   15.845595      971            11           
+     44400   0.7104             38051   15.96918       955            10           
+Loop time of 7.09925 on 1 procs for 600 steps with 38051 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35227 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     44400   0.7104             38047   15.965923      955            10           
+     45000   0.72               37273   15.933619      992            8            
+Loop time of 7.01715 on 1 procs for 600 steps with 37273 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35183 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     45000   0.72               37271   15.930973      992            7            
+     45600   0.7296             36541   15.924066      972            6            
+Loop time of 7.41105 on 1 procs for 600 steps with 36541 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35176 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     45600   0.7296             36539   15.922733      972            6            
+     46200   0.7392             35828   15.932453      965            9            
+Loop time of 6.94626 on 1 procs for 600 steps with 35828 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35186 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     46200   0.7392             35824   15.928285      965            8            
+     46800   0.7488             35126   15.949053      959            8            
+Loop time of 6.66124 on 1 procs for 600 steps with 35126 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  35126 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     46800   0.7488             35125   15.947783      959            6            
+     47400   0.7584             34376   15.944354      954            2            
+Loop time of 6.48848 on 1 procs for 600 steps with 34376 atoms
+
+next            js
+jump            SELF loop_steady
+set             region wake_reg type 1
+Setting atom values ...
+  34376 settings made for type
+run             600 pre yes post no
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     47400   0.7584             34372   15.939483      954            2            
+     48000   0.768              33643   15.935958      971            11           
+Loop time of 6.93326 on 1 procs for 600 steps with 33643 atoms
+
+next            js
+jump            SELF loop_steady
+
+# Final post-summary check (0 steps)
+run             0
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 108 | 108 | 108 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     48000   0.768              33640   15.933169      971            11           
+Loop time of 0 on 1 procs for 0 steps with 33640 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:          33640 ave       33640 max       33640 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          12539 ave       12539 max       12539 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         264819 ave      264819 max      264819 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 264819
+Ave neighs/atom = 7.8721463
+Neighbor list builds = 0
+Dangerous builds = 0
+Total wall time: 0:09:29

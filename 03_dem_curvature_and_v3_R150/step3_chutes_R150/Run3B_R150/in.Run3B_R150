@@ -1,0 +1,71 @@
+# Path 3b Industrial-Curvature Control: Run3B_R150
+# Convex circular arc R = 1.50 m (h0/R = 0.030), theta: 60 -> 12 deg, h0 = 45.0 mm, v0 = 2.07846 m/s (Fr_R0 = 0.2936)
+# Periodic lateral width W_per = 32.0 mm (8 * d_max)
+# Frozen micro-params (ZERO re-calibration): {"mu_pp": 0.9, "mur_pp": 0.72, "gamma_pp": 0.85, "mu_pw": 0.4, "mur_pw": 0.48, "gamma_pw": 0.6}
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        f p f
+newton          off
+comm_modify     vel yes
+
+read_data       ribbon_Run3B_R150.data
+
+# Convex cylinder exterior wall: center (0,0), axis along y, radius R = 1.50 m
+region          cyl_wall cylinder y 0.0 0.0 1.500000 -1.0 1.0 side out units box
+
+# Upstream tangent conveyor belt (s < -2 mm), chute (s >= -2 mm), and wake plane (s >= -50 mm)
+region          belt_reg plane -0.001732 0.0 0.001000 -0.86602540 0.0 0.50000000 side in units box
+region          chute_reg plane -0.001732 0.0 0.001000 0.86602540 0.0 -0.50000000 side in units box
+region          wake_reg plane -0.043301 0.0 0.025000 0.86602540 0.0 -0.50000000 side in units box
+
+group           in_belt dynamic all region belt_reg every 1
+group           in_chute dynamic all region chute_reg every 1
+
+pair_style      granular
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 8.500000e-01 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+
+neighbor        0.0020 bin
+neigh_modify    delay 0 every 1 check yes
+neigh_modify    exclude type 2 2
+
+fix             int_all all nve/sphere
+fix             grav in_chute gravity 9.81 vector 0.0 0.0 -1.0
+fix             cwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 6.000000e-01 tangential mindlin_rescale/force NULL 1.0 0.4000 rolling sds 1200.00 0.0300 0.4800 damping viscoelastic region cyl_wall contacts
+fix             drive_belt in_belt setforce 0.0 0.0 0.0
+
+# Diagnostics
+variable        rmag atom sqrt(x*x+z*z)+1e-12
+variable        fn_w atom f_cwall[1]*(f_cwall[2]*x+f_cwall[4]*z)/v_rmag
+variable        is_tens atom (f_cwall[1]>0.5)*(v_fn_w<0.0)
+compute         ncon all reduce sum f_cwall[1]
+compute         ntens all reduce sum v_is_tens
+compute         ke in_chute ke
+
+timestep        1.600000e-05
+thermo          600
+thermo_style    custom step time atoms c_ke c_ncon c_ntens
+thermo_modify   lost ignore flush yes
+
+# Transient fill phase (50 x 600 = 30000 steps)
+variable        jt loop 50
+label           loop_trans
+set             region wake_reg type 1
+run             600 pre yes post no
+next            jt
+jump            SELF loop_trans
+
+# Steady-state dump: exact per-particle wall forces f_cwall[1..7], zero duplicate frames!
+dump            dss all custom 600 dump_Run3B_R150.lammpstrj id radius x y z vx vy vz f_cwall[1] f_cwall[2] f_cwall[3] f_cwall[4] f_cwall[5] f_cwall[6] f_cwall[7]
+dump_modify     dss format float %.6g first no
+
+variable        js loop 30
+label           loop_steady
+set             region wake_reg type 1
+run             600 pre yes post no
+next            js
+jump            SELF loop_steady
+
+# Final post-summary check (0 steps)
+run             0

@@ -1,0 +1,52 @@
+{
+  "module1_eq21": {
+    "lim_true_mu0": "-2*R*g*sin(theta) + 2*R*g + v_0**2",
+    "lim_prnt_mu0": "2*R*g*sin(theta) - 2*R*g + v_0**2",
+    "radau_max_err_ms": 3.1250557697148906e-12
+  },
+  "module2_fig810_empirical": [
+    {
+      "sample": "Sample C (x50=35 um)",
+      "mu_5_20": 0.6794530846730077,
+      "tau_ad_Pa": 467.1737313469953,
+      "f_ad_empirical": 0.40635793588099506
+    },
+    {
+      "sample": "Sample B (x50=25 um)",
+      "mu_5_20": 0.743454147816331,
+      "tau_ad_Pa": 644.5072646656407,
+      "f_ad_empirical": 0.3913220753812024
+    },
+    {
+      "sample": "Sample A (x50=20 um)",
+      "mu_5_20": 0.769529994567634,
+      "tau_ad_Pa": 347.84818304822915,
+      "f_ad_empirical": 0.23491832585642872
+    }
+  ],
+  "module3_fig3b_stats": {
+    "pct_scott_plug": 27.35774404719085,
+    "pct_tens_decel": 13.489383519261708,
+    "eyl_to_iyl_factor": 2.9890611045243496
+  },
+  "module4_fold_h_over_B": [
+    {
+      "alpha_deg": 45.0,
+      "AdB_crit": 0.05699261688587546,
+      "h_star_over_B": 0.5448784072960156,
+      "janssen_eta": 0.8656468618893639
+    },
+    {
+      "alpha_deg": 55.0,
+      "AdB_crit": 0.11819780591527064,
+      "h_star_over_B": 0.8712481247988423,
+      "janssen_eta": 0.7967471403126561
+    },
+    {
+      "alpha_deg": 65.0,
+      "AdB_crit": 0.1905601321453147,
+      "h_star_over_B": 1.2887678471763102,
+      "janssen_eta": 0.7192453067010808
+    }
+  ]
+}

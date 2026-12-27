@@ -1,0 +1,53 @@
+units           si
+atom_style      sphere
+dimension       3
+boundary        f p f
+newton          off
+comm_modify     vel yes
+
+region          box block -0.10 0.65 0.0 0.040 0.0 0.70 units box
+create_box      1 box
+
+# Convex cylinder centered at (x=0, z=0), radius R = 0.50 m, axis along periodic y
+region          cyl_wall cylinder y 0.0 0.0 0.50 -1.0 1.0 side out units box
+
+# Material: E=10 MPa, nu=0.30, rho_p=2000 kg/m3, d in [3.0, 4.0] mm
+# t_Rayleigh(d_min=3mm) = 116.1 us => dt = 1.2e-5 s (0.103 * t_R)
+pair_style      granular
+pair_coeff      * * jkr 1.0e7 1.5e6 0.30 0.15 tangential mindlin_rescale/force NULL 1.0 0.50 rolling sds 200.0 0.0 0.15 damping viscoelastic
+
+# Create 500 polydisperse spheres just above the upper-right arc of the convex cylinder (theta ~ 60 deg from +x? Wait: let's define angle from downward vertical!)
+# Note: in Path 1 v2, theta is measured from DOWNWARD vertical (-z):
+# Wait: for a convex arc descending from theta=60 deg (steep? Wait: let's check sign of g_t = g cos(theta) and g_n = g sin(theta)!)
+# Wait: in v2, g_t = g cos(theta), g_n = g sin(theta)!
+# So theta = 90 deg is TOP of cylinder (horizontal tangent, g_n = g, g_t = 0) and theta = 0 deg is SIDE/VERTICAL tangent (g_n = 0, g_t = g)!
+# YES!! At theta = 60 deg: x = R cos(60) = 0.25, z = R sin(60) = 0.433!
+# As flow goes theta: 60 deg -> 5 deg: x increases 0.25 -> 0.498, z decreases 0.433 -> 0.044!
+region          ins block 0.20 0.34 0.002 0.038 0.46 0.56 units box
+create_atoms    1 random 500 12345 ins overlap 0.0040 maxtry 200
+variable        diam atom random(0.0030,0.0040,54321)
+set             group all diameter v_diam
+set             group all density 2000.0
+
+neighbor        0.002 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             1 all nve/sphere
+fix             grav all gravity 9.81 vector 0.0 0.0 -1.0
+fix             cwall all wall/gran/region granular jkr 1.0e7 1.5e6 0.30 0.20 tangential mindlin_rescale/force NULL 1.0 0.50 rolling sds 200.0 0.0 0.10 damping viscoelastic region cyl_wall contacts
+
+# Check wall contacts and total wall force
+compute         ncon all reduce sum f_cwall[1]
+compute         fwx all reduce sum f_cwall[2]
+compute         fwy all reduce sum f_cwall[3]
+compute         fwz all reduce sum f_cwall[4]
+compute         ke all ke
+
+timestep        1.2e-5
+thermo          500
+thermo_style    custom step time atoms c_ke c_ncon c_fwx c_fwz
+thermo_modify   lost ignore flush yes
+
+dump            d1 all custom 2500 smoke_dump.lammpstrj id type radius x y z vx vy vz f_cwall[1] f_cwall[2] f_cwall[3] f_cwall[4] f_cwall[5] f_cwall[6] f_cwall[7]
+
+run             10000

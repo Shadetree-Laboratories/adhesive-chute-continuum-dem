@@ -1,0 +1,315 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        p p f
+newton          off
+comm_modify     vel yes
+
+region          box block 0.0 0.056 0.0 0.056 -0.005 0.075 units box
+create_box      2 box
+Created orthogonal box = (0 0 -0.005) to (0.056 0.056 0.075)
+  1 by 1 by 1 MPI processor grid
+region          bot_plane plane 0.0 0.0 0.0 0.0 0.0 1.0 units box
+region          ins block 0.002 0.054 0.002 0.054 0.0025 0.050 units box
+create_atoms    1 random 1400 3003 ins overlap 0.0038 maxtry 300
+WARNING: Only inserted 1396 particles out of 1400 (src/create_atoms.cpp:949)
+Created 1396 atoms
+  using lattice units in orthogonal box = (0 0 -0.005) to (0.056 0.056 0.075)
+  create_atoms CPU = 0.357 seconds
+variable        diam atom random(0.003,0.004,4004)
+set             group all diameter v_diam
+Setting atom values ...
+  1396 settings made for diameter
+set             group all density 3600.0
+Setting atom values ...
+  1396 settings made for density
+
+pair_style      granular
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.40 rolling sds 1200.00 0.0300 0.15 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+pair_coeff      2 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             int1 all nve/sphere
+fix             grav all gravity 9.81 vector 0.0 0.0 -1.0
+fix             botwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 6.000000e-01 tangential mindlin_rescale/force NULL 1.0 0.4000 rolling sds 1200.00 0.0300 0.4800 damping viscoelastic region bot_plane contacts
+
+timestep        1.600000e-05
+thermo_style    custom step time
+run             12000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.0057999439
+  ghost atom cutoff = 0.0057999439
+  binsize = 0.002899972, bins = 20 20 28
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 17.33 | 17.33 | 17.33 Mbytes
+   Step          Time     
+         0   0            
+     12000   0.192        
+Loop time of 6.62609 on 1 procs for 12000 steps with 1396 atoms
+
+98.8% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 5.6258     | 5.6258     | 5.6258     |   0.0 | 84.90
+Neigh   | 0.04598    | 0.04598    | 0.04598    |   0.0 |  0.69
+Comm    | 0.065902   | 0.065902   | 0.065902   |   0.0 |  0.99
+Output  | 2.3e-05    | 2.3e-05    | 2.3e-05    |   0.0 |  0.00
+Modify  | 0.85049    | 0.85049    | 0.85049    |   0.0 | 12.84
+Other   |            | 0.03785    |            |       |  0.57
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            627 ave         627 max         627 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          12037 ave       12037 max       12037 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 12037
+Ave neighs/atom = 8.6224928
+Neighbor list builds = 59
+Dangerous builds = 0
+
+# Activate WYL ring bulk & lid interactions
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 1.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 1.500000e+00 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+
+compute         zmax all reduce max z
+run             0
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 17.33 | 17.33 | 17.33 Mbytes
+   Step          Time     
+     12000   0.192        
+Loop time of 0 on 1 procs for 0 steps with 1396 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            629 ave         629 max         629 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          12068 ave       12068 max       12068 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 12068
+Ave neighs/atom = 8.6446991
+Neighbor list builds = 0
+Dangerous builds = 0
+variable        zcut equal c_zmax-0.0050
+region          lidreg block INF INF INF INF v_zcut INF units box
+group           lid region lidreg
+333 atoms in group lid
+group           bulk subtract all lid
+1063 atoms in group bulk
+set             group lid type 2
+Setting atom values ...
+  333 settings made for type
+
+unfix           int1
+unfix           grav
+neigh_modify    exclude group lid lid
+fix             int_bulk bulk nve/sphere
+fix             int_lid lid rigid/nve single force 1 off off on torque 1 off off off
+  1 rigid bodies with 333 atoms
+fix             damp_z lid viscous 0.005
+
+# Pre-consolidate at max(sigma_target, 500 Pa)
+variable        nlid equal count(lid)
+variable        fpre equal -4.704000000000001/v_nlid
+fix             load_pre lid addforce 0.0 0.0 v_fpre
+run             5000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step          Time     
+     12000   0.192        
+     17000   0.272        
+Loop time of 6.39068 on 1 procs for 5000 steps with 1396 atoms
+
+99.5% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 5.5133     | 5.5133     | 5.5133     |   0.0 | 86.27
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.047507   | 0.047507   | 0.047507   |   0.0 |  0.74
+Output  | 1e-05      | 1e-05      | 1e-05      |   0.0 |  0.00
+Modify  | 0.80283    | 0.80283    | 0.80283    |   0.0 | 12.56
+Other   |            | 0.02699    |            |       |  0.42
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            629 ave         629 max         629 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          10432 ave       10432 max       10432 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 10432
+Ave neighs/atom = 7.4727794
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Relax to exact target normal load sigma_target
+unfix           load_pre
+variable        ftrg equal -4.704000000000001/v_nlid
+fix             load_trg lid addforce 0.0 0.0 v_ftrg
+run             4000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step          Time     
+     17000   0.272        
+     21000   0.336        
+Loop time of 4.52698 on 1 procs for 4000 steps with 1396 atoms
+
+99.7% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 3.914      | 3.914      | 3.914      |   0.0 | 86.46
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.032767   | 0.032767   | 0.032767   |   0.0 |  0.72
+Output  | 8e-06      | 8e-06      | 8e-06      |   0.0 |  0.00
+Modify  | 0.56133    | 0.56133    | 0.56133    |   0.0 | 12.40
+Other   |            | 0.01885    |            |       |  0.42
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            626 ave         626 max         626 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          10518 ave       10518 max       10518 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 10518
+Ave neighs/atom = 7.534384
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Steady horizontal shear at v_x = 0.04 m/s
+unfix           int_lid
+velocity        lid set 0.04 0.0 0.0
+fix             int_lid lid rigid/nve single force 1 off off on torque 1 off off off
+  1 rigid bodies with 333 atoms
+
+compute         fn_w bulk reduce sum f_botwall[4]
+compute         ft_w bulk reduce sum f_botwall[2]
+compute         nc_w bulk reduce sum f_botwall[1]
+compute         vxlid lid reduce ave vx
+variable        sig_w equal c_fn_w/0.0031360000000000003
+variable        tau_w equal -c_ft_w/0.0031360000000000003
+
+thermo          500
+thermo_style    custom step time v_sig_w v_tau_w c_nc_w c_vxlid
+run             28000
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step          Time         v_sig_w        v_tau_w         c_nc_w        c_vxlid    
+     21000   0.336          1499.0421      253.29863      179            0.04         
+     21500   0.344          1497.5175      1019.8596      179            0.04         
+     22000   0.352          1481.2202      1033.2718      179            0.04         
+     22500   0.36           1482.1937      1027.5118      178            0.04         
+     23000   0.368          1495.1206      1041.7227      177            0.04         
+     23500   0.376          1515.2563      1049.9566      177            0.04         
+     24000   0.384          1530.1864      1056.4424      177            0.04         
+     24500   0.392          1536.0731      1058.8342      177            0.04         
+     25000   0.4            1529.8635      1058.96        177            0.04         
+     25500   0.408          1515.9112      1054.9654      177            0.04         
+     26000   0.416          1497.3452      1048.1804      177            0.04         
+     26500   0.424          1473.7234      1038.8336      177            0.04         
+     27000   0.432          1453.7457      1030.0542      177            0.04         
+     27500   0.44           1441.312       1023.6665      177            0.04         
+     28000   0.448          1441.5331      1021.8276      177            0.04         
+     28500   0.456          1456.838       1025.946       177            0.04         
+     29000   0.464          1489.0339      1036.9341      177            0.04         
+     29500   0.472          1527.388       1051.684       177            0.04         
+     30000   0.48           1565.8809      1067.5933      177            0.04         
+     30500   0.488          1595.9403      1081.5096      177            0.04         
+     31000   0.496          1606.4374      1088.6283      177            0.04         
+     31500   0.504          1597.0114      1088.416       177            0.04         
+     32000   0.512          1562.0651      1077.7404      177            0.04         
+     32500   0.52           1507.8223      1058.2995      177            0.04         
+     33000   0.528          1443.0241      1032.7967      177            0.04         
+     33500   0.536          1385.5419      1008.2791      177            0.04         
+     34000   0.544          1345.0843      989.77052      177            0.04         
+     34500   0.552          1322.059       974.53556      177            0.04         
+     35000   0.56           1314.0183      970.27083      177            0.04         
+     35500   0.568          1322.0971      970.62368      177            0.04         
+     36000   0.576          1344.2048      969.78114      176            0.04         
+     36500   0.584          1375.8712      978.42969      175            0.04         
+     37000   0.592          1415.0833      992.76154      176            0.04         
+     37500   0.6            1462.338       1010.6144      177            0.04         
+     38000   0.608          1529.5053      1030.7799      177            0.04         
+     38500   0.616          1599.6554      1057.9407      177            0.04         
+     39000   0.624          1674.4462      1087.5833      177            0.04         
+     39500   0.632          1756.3251      1119.2231      177            0.04         
+     40000   0.64           1841.7119      1152.6597      177            0.04         
+     40500   0.648          1914.4981      1185.879       177            0.04         
+     41000   0.656          1966.9142      1212.9932      177            0.04         
+     41500   0.664          2000.3113      1232.2547      177            0.04         
+     42000   0.672          2015.3027      1243.9878      177            0.04         
+     42500   0.68           2014.1489      1248.1491      177            0.04         
+     43000   0.688          1991.9697      1239.4173      177            0.04         
+     43500   0.696          1947.7709      1215.5454      177            0.04         
+     44000   0.704          1885.0492      1183.1413      177            0.04         
+     44500   0.712          1814.0726      1152.2354      177            0.04         
+     45000   0.72           1742.8389      1124.044       177            0.04         
+     45500   0.728          1661.5708      1093.7598      177            0.04         
+     46000   0.736          1574.4964      1065.2607      177            0.04         
+     46500   0.744          1493.863       1039.8861      176            0.04         
+     47000   0.752          1421.266       1016.702       176            0.04         
+     47500   0.76           1358.9109      994.9218       176            0.04         
+     48000   0.768          1304.1946      971.04136      175            0.04         
+     48500   0.776          1252.0595      951.92517      175            0.04         
+     49000   0.784          1208.2883      932.81026      174            0.04         
+Loop time of 30.8638 on 1 procs for 28000 steps with 1396 atoms
+
+99.5% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 26.505     | 26.505     | 26.505     |   0.0 | 85.88
+Neigh   | 0.029538   | 0.029538   | 0.029538   |   0.0 |  0.10
+Comm    | 0.23789    | 0.23789    | 0.23789    |   0.0 |  0.77
+Output  | 0.001838   | 0.001838   | 0.001838   |   0.0 |  0.01
+Modify  | 3.9565     | 3.9565     | 3.9565     |   0.0 | 12.82
+Other   |            | 0.1333     |            |       |  0.43
+
+Nlocal:           1396 ave        1396 max        1396 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:            636 ave         636 max         636 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          10529 ave       10529 max       10529 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 10529
+Ave neighs/atom = 7.5422636
+Neighbor list builds = 20
+Dangerous builds = 0
+Total wall time: 0:00:48

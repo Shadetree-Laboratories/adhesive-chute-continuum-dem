@@ -1,0 +1,185 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+# Path 3 DEM Validation: Run0_Baseline
+# Convex circular arc R = 0.5 m, theta: 60 deg -> 5 deg, h0 = 45.0 mm, v0 = 1.20 m/s
+# Frozen micro-params: {"mu_pp": 0.9, "mur_pp": 0.72, "gamma_pp": 0.0, "mu_pw": 0.5, "mur_pw": 0.6, "gamma_pw": 0.0}
+
+units           si
+atom_style      sphere
+dimension       3
+boundary        f p f
+newton          off
+comm_modify     vel yes
+
+read_data       ribbon_Run0_Baseline.data
+Reading data file ...
+  orthogonal box = (-0.85 0 -0.25) to (0.85 0.04 1.05)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  39919 atoms
+  reading velocities ...
+  39919 velocities
+  read_data CPU = 0.268 seconds
+
+# Convex cylinder exterior wall: center (0,0), axis along y, radius R = 0.50 m
+region          cyl_wall cylinder y 0.0 0.0 0.500000 -1.0 1.0 side out units box
+
+# Upstream tangent conveyor belt half-space (s < -2 mm) and chute half-space (s >= -2 mm)
+region          belt_reg plane -0.001732 0.0 0.001000 -0.86602540 0.0 0.50000000 side in units box
+region          chute_reg plane -0.001732 0.0 0.001000 0.86602540 0.0 -0.50000000 side in units box
+group           in_belt dynamic all region belt_reg every 1
+dynamic group in_belt defined
+group           in_chute dynamic all region chute_reg every 1
+dynamic group in_chute defined
+
+pair_style      granular
+pair_coeff      * * jkr 1.000000e+07 3.000000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+
+neighbor        0.0020 bin
+neigh_modify    delay 0 every 1 check yes
+
+fix             int_all all nve/sphere
+fix             grav in_chute gravity 9.81 vector 0.0 0.0 -1.0
+fix             cwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.5000 rolling sds 1200.00 0.0300 0.6000 damping viscoelastic region cyl_wall contacts
+# Periodic lateral boundaries (exact 2D plane-strain limit 1/B = 0)
+# Keep upstream feeding ribbon moving smoothly at exact belt velocity v0 = 1.20 m/s until crossing s = -2 mm
+fix             drive_belt in_belt setforce 0.0 0.0 0.0
+
+# Diagnostics
+variable        rmag atom sqrt(x*x+z*z)+1e-12
+variable        fn_w atom f_cwall[1]*(f_cwall[2]*x+f_cwall[4]*z)/v_rmag
+variable        is_tens atom (f_cwall[1]>0.5)*(v_fn_w<0.0)
+compute         ncon all reduce sum f_cwall[1]
+compute         ntens all reduce sum v_is_tens
+compute         ke in_chute ke
+
+timestep        1.600000e-05
+thermo          1000
+thermo_style    custom step time atoms c_ke c_ncon c_ntens
+thermo_modify   lost ignore flush yes
+
+# Run transient phase to steady state (steps 0 -> 24000)
+run             24000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 0.006
+  ghost atom cutoff = 0.006
+  binsize = 0.003, bins = 567 14 434
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair granular, perpetual
+      attributes: half, newton off, history
+      pair build: half/bin/atomonly/newtoff
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 78.54 | 78.54 | 78.54 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+         0   0                  39919   0              0              0            
+      1000   0.016              39919   0.050427819    51             0            
+      2000   0.032              39919   0.11095559     98             0            
+      3000   0.048              39919   0.1773634      154            0            
+      4000   0.064              39919   0.25052403     213            0            
+      5000   0.08               39919   0.33201476     265            1            
+      6000   0.096              39919   0.42098452     307            1            
+      7000   0.112              39919   0.52331795     359            4            
+      8000   0.128              39919   0.63687768     407            1            
+      9000   0.144              39919   0.76811938     447            1            
+     10000   0.16               39919   0.91414812     444            4            
+     11000   0.176              39919   1.0827627      434            4            
+     12000   0.192              39919   1.270843       445            4            
+     13000   0.208              39919   1.4830856      460            4            
+     14000   0.224              39919   1.7193392      445            5            
+     15000   0.24               39919   1.9823213      442            5            
+     16000   0.256              39919   2.273708       448            5            
+     17000   0.272              39919   2.5955402      463            3            
+     18000   0.288              39919   2.949105       458            6            
+     19000   0.304              39919   3.3371068      433            4            
+     20000   0.32               39919   3.7601448      439            4            
+     21000   0.336              39861   4.1831455      460            6            
+     22000   0.352              39534   4.4616324      460            10           
+     23000   0.368              39180   4.7550758      438            7            
+     24000   0.384              38506   4.8730873      447            3            
+Loop time of 424.999 on 1 procs for 24000 steps with 38506 atoms
+
+96.1% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 325.81     | 325.81     | 325.81     |   0.0 | 76.66
+Neigh   | 30.718     | 30.718     | 30.718     |   0.0 |  7.23
+Comm    | 4.17       | 4.17       | 4.17       |   0.0 |  0.98
+Output  | 0.06926    | 0.06926    | 0.06926    |   0.0 |  0.02
+Modify  | 60.401     | 60.401     | 60.401     |   0.0 | 14.21
+Other   |            | 3.828      |            |       |  0.90
+
+Nlocal:          38506 ave       38506 max       38506 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          11606 ave       11606 max       11606 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         329515 ave      329515 max      329515 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 329515
+Ave neighs/atom = 8.5574975
+Neighbor list builds = 1018
+Dangerous builds = 0
+
+# Dump steady-state snapshots (with exact per-particle wall contact forces f_cwall[1..7]!)
+dump            dss all custom 750 dump_Run0_Baseline.lammpstrj id radius x y z vx vy vz f_cwall[1] f_cwall[2] f_cwall[3] f_cwall[4] f_cwall[5] f_cwall[6] f_cwall[7]
+dump_modify     dss format float %.6g
+
+run             21000
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Per MPI rank memory allocation (min/avg/max) = 90.49 | 90.49 | 90.49 Mbytes
+   Step          Time         Atoms         c_ke          c_ncon        c_ntens    
+     24000   0.384              38506   4.8730873      447            3            
+     25000   0.4                37619   4.8696555      447            1            
+     26000   0.416              36665   4.8110357      453            8            
+     27000   0.432              35887   4.8646521      443            5            
+     28000   0.448              35039   4.8788581      454            4            
+     29000   0.464              34144   4.873124       448            3            
+     30000   0.48               33229   4.8410234      462            6            
+     31000   0.496              32408   4.865538       443            6            
+     32000   0.512              31570   4.8880841      446            7            
+     33000   0.528              30683   4.8863129      453            5            
+     34000   0.544              29749   4.8502575      457            11           
+     35000   0.56               28925   4.8667562      455            10           
+     36000   0.576              28051   4.866718       441            6            
+     37000   0.592              27211   4.8899889      439            7            
+     38000   0.608              26288   4.8620716      465            10           
+     39000   0.624              25437   4.862001       459            4            
+     40000   0.64               24617   4.8980397      446            5            
+     41000   0.656              23712   4.8818259      438            5            
+     42000   0.672              22830   4.8742627      453            0            
+     43000   0.688              21920   4.846686       450            7            
+     44000   0.704              21120   4.8909222      430            5            
+     45000   0.72               20217   4.8770059      445            4            
+Loop time of 213.008 on 1 procs for 21000 steps with 20217 atoms
+
+97.9% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 137.46     | 137.46     | 137.46     |   0.0 | 64.53
+Neigh   | 28.031     | 28.031     | 28.031     |   0.0 | 13.16
+Comm    | 2.7949     | 2.7949     | 2.7949     |   0.0 |  1.31
+Output  | 2.1122     | 2.1122     | 2.1122     |   0.0 |  0.99
+Modify  | 40.12      | 40.12      | 40.12      |   0.0 | 18.84
+Other   |            | 2.492      |            |       |  1.17
+
+Nlocal:          20217 ave       20217 max       20217 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           6127 ave        6127 max        6127 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         135251 ave      135251 max      135251 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 135251
+Ave neighs/atom = 6.6899639
+Neighbor list builds = 1312
+Dangerous builds = 0
+Total wall time: 0:10:38

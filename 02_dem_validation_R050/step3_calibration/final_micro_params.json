@@ -1,0 +1,26 @@
+{
+  "Set0_Baseline": {
+    "mu_pp": 0.9,
+    "mur_pp": 0.72,
+    "gamma_pp": 0.0,
+    "mu_pw": 0.5,
+    "mur_pw": 0.6,
+    "gamma_pw": 0.0
+  },
+  "Set3A_General": {
+    "mu_pp": 0.9,
+    "mur_pp": 0.72,
+    "gamma_pp": 2.15,
+    "mu_pw": 0.4,
+    "mur_pw": 0.48,
+    "gamma_pw": 0.78
+  },
+  "Set3B_Delam": {
+    "mu_pp": 0.9,
+    "mur_pp": 0.72,
+    "gamma_pp": 0.85,
+    "mu_pw": 0.4,
+    "mur_pw": 0.48,
+    "gamma_pw": 0.6
+  }
+}

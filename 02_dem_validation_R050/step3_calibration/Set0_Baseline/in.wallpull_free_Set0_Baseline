@@ -1,0 +1,27 @@
+
+read_restart    settled_Set0_Baseline.restart
+region          bot_plane plane 0.0 0.0 0.0 0.0 0.0 1.0 units box
+pair_style      granular
+pair_coeff      1 1 jkr 1.000000e+07 3.000000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.9000 rolling sds 1200.00 0.0300 0.7200 damping viscoelastic
+pair_coeff      1 2 jkr 1.000000e+07 3.000000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.95 rolling sds 1200.00 0.0300 0.85 damping viscoelastic
+pair_coeff      2 2 jkr 1.000000e+07 3.000000e+07 0.300 0.0 tangential mindlin_rescale/force NULL 1.0 0.90 damping viscoelastic
+neighbor        0.0018 bin
+neigh_modify    delay 0 every 1 check yes
+neigh_modify    exclude group lid lid
+
+fix             botwall all wall/gran/region granular jkr 1.000000e+07 1.900000e+07 0.300 0.000000e+00 tangential mindlin_rescale/force NULL 1.0 0.5000 rolling sds 1200.00 0.0300 0.6000 damping viscoelastic region bot_plane contacts
+fix             int_bulk bulk nve/sphere
+fix             damp_b bulk viscous 0.0005
+velocity        all set 0.0 0.0 0.0
+fix             pull_lid lid move linear 0.0 0.0 0.004
+
+compute         fn_w all reduce sum f_botwall[4]
+compute         nc_w all reduce sum f_botwall[1]
+compute         fz_lid lid reduce sum fz
+variable        sig_wall equal c_fn_w/0.0031360000000000003
+variable        sig_lid equal -c_fz_lid/0.0031360000000000003
+
+timestep        1.600000e-05
+thermo          100
+thermo_style    custom step time v_sig_wall v_sig_lid c_nc_w
+run             18000

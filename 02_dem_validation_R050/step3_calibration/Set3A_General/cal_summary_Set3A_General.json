@@ -1,0 +1,157 @@
+{
+  "tag": "Set3A_General",
+  "micro_params": {
+    "mu_pp": 0.9,
+    "mur_pp": 0.72,
+    "gamma_pp": 2.15,
+    "mu_pw": 0.4,
+    "mur_pw": 0.48,
+    "gamma_pw": 0.78
+  },
+  "rho_DEM_kgm3": 2050.73,
+  "rho_bed_500Pa_kgm3": 2097.52,
+  "rho_RVE_500Pa_kgm3": 2003.95,
+  "mu_w": 0.5961,
+  "phi_w_deg": 30.8,
+  "tau_ad_Pa": 238.45,
+  "mu_w_lowstress": 0.5645,
+  "tau_ad_lowstress_Pa": 237.81,
+  "WYL_R2": 0.9944,
+  "sigma_o_Pa": 143.17,
+  "tau_ad_over_2muw_Pa": 200.01,
+  "warren_spring_n_eff": 2.794,
+  "phi_i_ss_deg": 35.25,
+  "mu_i_ss": 0.7067,
+  "c_ss_Pa": 0.0,
+  "phi_i_peak_deg": 48.34,
+  "mu_i_peak": 1.124,
+  "c_peak_Pa": 527.46,
+  "sigma_t_int_Pa": 364.59,
+  "sigma_lo_eff_Pa": 143.17,
+  "ratio_sig_ti_over_sig_o": 2.547,
+  "Ad_h45mm": 0.2634,
+  "Ad_sigma_o_h45mm": 0.1582,
+  "Ad_sigma_lo_h45mm": 0.1582,
+  "free_lift_peak_Pa": 80.66,
+  "free_lift_residue_frac": 0.13,
+  "nc_wall_init": 77.0,
+  "wyl_points": [
+    {
+      "sigma_target_Pa": 100.0,
+      "sigma_meas_Pa": 99.9963918275862,
+      "tau_meas_Pa": 292.62410724137936,
+      "tau_std_Pa": 0.09267291490994897,
+      "n_contacts": 77.0,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 40.05998390000241
+    },
+    {
+      "sigma_target_Pa": 250.0,
+      "sigma_meas_Pa": 257.7892348896552,
+      "tau_meas_Pa": 386.2339386206896,
+      "tau_std_Pa": 148.48210171512946,
+      "n_contacts": 90.82758620689656,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 41.31069729999945
+    },
+    {
+      "sigma_target_Pa": 500.0,
+      "sigma_meas_Pa": 457.7070356206897,
+      "tau_meas_Pa": 494.87749344827586,
+      "tau_std_Pa": 170.26036929303226,
+      "n_contacts": 123.34482758620689,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 41.69210649999877
+    },
+    {
+      "sigma_target_Pa": 1000.0,
+      "sigma_meas_Pa": 1125.56822,
+      "tau_meas_Pa": 932.2855575862069,
+      "tau_std_Pa": 141.0438546273675,
+      "n_contacts": 166.9655172413793,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 42.01030009999886
+    },
+    {
+      "sigma_target_Pa": 1500.0,
+      "sigma_meas_Pa": 1500.2463241379307,
+      "tau_meas_Pa": 1184.4487965517242,
+      "tau_std_Pa": 1.8293627133197703,
+      "n_contacts": 178.27586206896552,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 42.059279199998855
+    },
+    {
+      "sigma_target_Pa": 2000.0,
+      "sigma_meas_Pa": 1999.9627655172415,
+      "tau_meas_Pa": 1383.708248275862,
+      "tau_std_Pa": 0.9578283647345961,
+      "n_contacts": 178.0,
+      "vx_lid_ms": 0.039999998999999994,
+      "wall_s": 42.189276600001904
+    }
+  ],
+  "iyl_points": [
+    {
+      "sigma_target_Pa": 200.0,
+      "sigma_meas_Pa": 197.9581740625,
+      "tau_ss_Pa": 111.23632146874999,
+      "tau_ss_std_Pa": 57.216070363715204,
+      "tau_peak_Pa": 640.98536,
+      "vx_top_ms": 0.050000043999999993,
+      "wall_s": 45.70073330000014
+    },
+    {
+      "sigma_target_Pa": 500.0,
+      "sigma_meas_Pa": 501.7118965625,
+      "tau_ss_Pa": 275.6113278125,
+      "tau_ss_std_Pa": 30.521890524762277,
+      "tau_peak_Pa": 1152.8926000000001,
+      "vx_top_ms": 0.050000043999999993,
+      "wall_s": 45.35150070000236
+    },
+    {
+      "sigma_target_Pa": 1000.0,
+      "sigma_meas_Pa": 995.792699375,
+      "tau_ss_Pa": 715.8412340625,
+      "tau_ss_std_Pa": 107.40657549107513,
+      "tau_peak_Pa": 1766.4286666666665,
+      "vx_top_ms": 0.050000043999999993,
+      "wall_s": 44.171691600000486
+    },
+    {
+      "sigma_target_Pa": 1500.0,
+      "sigma_meas_Pa": 1497.479703125,
+      "tau_ss_Pa": 1001.6613418749998,
+      "tau_ss_std_Pa": 92.89534757758597,
+      "tau_peak_Pa": 2178.7577666666666,
+      "vx_top_ms": 0.050000043999999993,
+      "wall_s": 45.580312800000684
+    },
+    {
+      "sigma_target_Pa": 2000.0,
+      "sigma_meas_Pa": 2001.44105,
+      "tau_ss_Pa": 1372.8585328125,
+      "tau_ss_std_Pa": 250.07891263673451,
+      "tau_peak_Pa": 2736.7599666666665,
+      "vx_top_ms": 0.050000043999999993,
+      "wall_s": 45.78929259999859
+    }
+  ],
+  "wall_pulloff": {
+    "sigma_o_rigid_Pa": 143.17363,
+    "sigma_free_lift_peak_Pa": 80.66154033333333,
+    "nc_wall_init": 77.0,
+    "nc_wall_after_free_lift": 10.0,
+    "free_lift_residue_contact_frac": 0.12987012987012986,
+    "wall_s": 35.495073400001274
+  },
+  "bulk_tensile": {
+    "sigma_t_int_Pa": 364.59428,
+    "rho_RVE_kgm3": 2003.9467,
+    "pzz0_Pa": 266.92625,
+    "sigma_t_end_Pa": 28.010557,
+    "wall_s": 38.449804899999435
+  },
+  "elapsed_s": 77.1
+}

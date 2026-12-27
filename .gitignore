@@ -1,0 +1,30 @@
+# Copyrighted literature (never commit PDFs)
+*.pdf
+*.PDF
+
+# Large DEM trajectories, dumps, restarts, and regenerated particle ribbons
+*.lammpstrj
+*.dump
+*.restart
+ribbon_*.data
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# API / scratch caches and duplicate draft reports
+openalex_cache/
+_lammps_docs/
+*_2.md
+*_3.md
+*_4.md
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

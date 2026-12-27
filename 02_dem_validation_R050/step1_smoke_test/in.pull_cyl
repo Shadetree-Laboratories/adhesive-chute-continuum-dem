@@ -1,0 +1,23 @@
+
+units si
+atom_style sphere
+dimension 3
+boundary f p f
+newton off
+comm_modify vel yes
+region box block -0.10 0.60 0.0 0.040 -0.10 0.60 units box
+create_box 1 box
+region cyl_wall cylinder y 0.0 0.0 0.50 -1.0 1.0 side out units box
+create_atoms 1 single 0.0 0.020 0.501745 units box
+set group all diameter 0.0035
+set group all density 2000.0
+pair_style granular
+pair_coeff * * jkr 1.0e7 35000000.0 0.30 0.10 tangential mindlin_rescale/force NULL 1.0 0.50 damping viscoelastic
+fix cwall all wall/gran/region granular jkr 1.0e7 35000000.0 0.30 0.10 tangential mindlin_rescale/force NULL 1.0 0.50 damping viscoelastic region cyl_wall contacts
+fix mv all move linear 0.0 0.0 0.0005
+compute fz all reduce sum f_cwall[4]
+compute nc all reduce sum f_cwall[1]
+timestep 1.0e-5
+thermo 1
+thermo_style custom step time c_nc c_fz
+run 1400

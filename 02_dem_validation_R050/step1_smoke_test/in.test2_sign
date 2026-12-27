@@ -1,0 +1,25 @@
+
+units si
+atom_style sphere
+dimension 3
+boundary f f f
+newton off
+comm_modify vel yes
+region box block -0.05 0.05 -0.05 0.05 -0.05 0.05 units box
+create_box 1 box
+create_atoms 1 single 0.0 0.0 0.0 units box
+create_atoms 1 single 0.0 0.0 0.003490 units box
+set group all diameter 0.0035
+set group all density 2100.0
+group gbot id 1
+group gtop id 2
+pair_style granular
+pair_coeff * * jkr 1.0e7 4.0e7 0.30 0.55 tangential mindlin_rescale/force NULL 1.0 0.85 damping viscoelastic
+fix mv2 gtop move linear 0.0 0.0 0.002
+compute fzb gbot reduce sum fz
+compute fzt gtop reduce sum fz
+compute z2 gtop reduce max z
+timestep 1.2e-5
+thermo 50
+thermo_style custom step c_z2 c_fzb c_fzt
+run 1000
